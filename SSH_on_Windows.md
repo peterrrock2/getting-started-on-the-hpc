@@ -1,19 +1,16 @@
 # Connecting to a Remote Server via SSH on Windows (2025)
 
-The HPC that we are looking to connect to is behind a VPN, so before we can even connect to it,
-we need to make sure that we have the Cisco AnyConnect VPN client installed. Here is the
-appropriate link with installation instructions:
-[https://it.cornell.edu/cuvpn](https://it.cornell.edu/cuvpn)
+The HPC that we are looking to connect to is behind a VPN, so before we can even connect to it, we
+need to make sure that we have the Cisco AnyConnect VPN client installed. Here is the appropriate
+link with installation instructions: [https://it.cornell.edu/cuvpn](https://it.cornell.edu/cuvpn)
 
 If we are using WiFi on campus, this step is not necessary.
-
 
 For reference, there are some additional instructions for using SSH on Windows here:
 
 (https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse?tabs=powershell&pivots=windows-server-2025)[https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse?tabs=powershell&pivots=windows-server-2025]
 
-
----
+______________________________________________________________________
 
 ## 1. Make sure that the OpenSSH Client is installed
 
@@ -25,11 +22,11 @@ Get-Service ssh-agent
 ```
 
 If this returns an error, you need to install the OpenSSH Client by searching for "Optional
-Features" in the Windows search bar, clicking on "Add a feature", searching for
-"OpenSSH Client", and clicking "Install". Then check the installation again by opening a new
-PowerShell window and running the command above again.
+Features" in the Windows search bar, clicking on "Add a feature", searching for "OpenSSH Client",
+and clicking "Install". Then check the installation again by opening a new PowerShell window and
+running the command above again.
 
----
+______________________________________________________________________
 
 ## 2. Check for an existing SSH key
 
@@ -37,12 +34,12 @@ This will probably return nothing, but it is good to check first. Open PowerShel
 
 ```powershell
 dir $HOME\.ssh\id_*.pub
-````
+```
 
-* If you see `id_ed25519.pub` or `id_rsa.pub`, you already have a public key.
-* Otherwise, proceed to generate one.
+- If you see `id_ed25519.pub` or `id_rsa.pub`, you already have a public key.
+- Otherwise, proceed to generate one.
 
----
+______________________________________________________________________
 
 ## 3. Generate a new SSH key (if needed)
 
@@ -50,16 +47,16 @@ dir $HOME\.ssh\id_*.pub
 ssh-keygen -t ed25519 -C "your.email@domain.com"
 ```
 
-* **Type**: `ed25519` is recommended.
-* **Comment** (`-C`): helps identify the key.
-* **Save location**: accept the default (`C:\Users\<you>\.ssh\id_ed25519`) and enter a passphrase.
+- **Type**: `ed25519` is recommended.
+- **Comment** (`-C`): helps identify the key.
+- **Save location**: accept the default (`C:\Users\<you>\.ssh\id_ed25519`) and enter a passphrase.
 
 This creates:
 
-* `C:\Users\<you>\.ssh\id_ed25519` → your private key
-* `C:\Users\<you>\.ssh\id_ed25519.pub` → your public key
+- `C:\Users\<you>\.ssh\id_ed25519` → your private key
+- `C:\Users\<you>\.ssh\id_ed25519.pub` → your public key
 
----
+______________________________________________________________________
 
 ## 4. Enable & use the SSH agent
 
@@ -78,16 +75,15 @@ ssh-add $HOME\.ssh\id_ed25519
 
 You’ll be prompted for your passphrase once; after that it stays in memory.
 
-
-If you would like to avoid restarting the ssh-agent service every time you reboot your computer,
-you can set its startup type to Automatic by running the following command in an elevated
-PowerShell instance (Run as Administrator):
+If you would like to avoid restarting the ssh-agent service every time you reboot your computer, you
+can set its startup type to Automatic by running the following command in an elevated PowerShell
+instance (Run as Administrator):
 
 ```powershell
 Set-Service ssh-agent -StartupType Automatic
 ```
 
----
+______________________________________________________________________
 
 ## 5. Create a friendly SSH config
 
@@ -95,14 +91,14 @@ Edit (or create) `C:\Users\<you>\.ssh\config` with Notepad (or VS Code):
 
 ```ssh-config
 Host hpc
-    HostName g2-login.coecis.cornell.edu
+    HostName unicorn-login.coecis.cornell.edu
     User NETID
     RequestTTY yes
     ForwardX11 yes
     ForwardX11Trusted yes
 ```
 
----
+______________________________________________________________________
 
 ## 6. Connect!
 
@@ -112,6 +108,7 @@ Open a new PowerShell window and run:
 ssh hpc
 ```
 
-* **First time**: you’ll see `Are you sure you want to continue connecting (yes/no)?` → type **yes**.
-* Then you’ll either get your passphrase prompt (once) or be dropped straight into the remote shell (if agent is unlocked).
-
+- **First time**: you’ll see `Are you sure you want to continue connecting (yes/no)?` → type
+  **yes**.
+- Then you’ll either get your passphrase prompt (once) or be dropped straight into the remote shell
+  (if agent is unlocked).

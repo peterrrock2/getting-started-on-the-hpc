@@ -66,7 +66,7 @@ Edit (or create) `~/.ssh/config` in your Mac’s home:
 
 ```ssh-config
 Host hpc
-    HostName g2-login.coecis.cornell.edu
+    HostName unicorn-login.coecis.cornell.edu
     User NETID
     RequestTTY yes
     ForwardX11 yes
