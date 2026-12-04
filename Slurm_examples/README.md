@@ -1,316 +1,244 @@
-# SLURM Examples
+# Slurm Worked Examples
 
-This folder contains some example scripts that can help you with running some beginning SLURM jobs
-on the cluster. Fundamentally, there is not a whole lot to these scripts, but they should
-be heavily commented to help you understand what is going on. 
+Once you have [run your first one-line job](../Slurm.md), this folder walks you through four
+increasingly useful examples:
 
+1. Submitting a standalone Bash script and reading its output and error logs
+2. Submitting a child job from a launcher script
+3. Launching multiple jobs with different Bash arguments
+4. Launching multiple jobs that pass arguments to a Python script
 
-## Quick Info
+---
 
-Each of the file sin this folder ending in `.sh` known as a "bash script". These are scripts
-that you are able to run from the command line on the cluster. On the first line of the script
-file, you will see the following line:
+## Getting these examples onto the cluster
+
+Upload this entire `Slurm_examples` folder from your local machine into your cluster practice
+folder (`/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job`) using the
+[file transfer guide](../Moving_files_to_and_from_the_cluster.md). _(If you are reading this on
+GitHub, click **Code → Download ZIP** and unzip it on your local machine first.)_
+
+In your **SSH window** on a DSI login node, enter the `Slurm_examples` folder (always run the
+examples from inside this directory so the scripts can find each other):
+
+```bash
+cd /net/spaces/mduchin/dnd_shared/$USER/first-job/Slurm_examples
+ls
+```
+
+---
+
+## Quick intro to Bash scripts and `#SBATCH`
+
+Each `.sh` file in this folder is a **Bash script**. Its very first line is:
 
 ```bash
 #!/bin/bash
 ```
 
-This is a special line that tells your terminal that it needs to run this file using the bash
-shell. Without this line, your terminal will try to run the file using the default shell, which
-can lead some undefined behavior. For now, just know that you need to have this line in
-any script that you would like to run on the cluster.
+This special line (called a _shebang_) tells Linux and Slurm to execute the file using the Bash
+shell. Right underneath it, lines starting with `#SBATCH` tell Slurm what resources to reserve:
 
-In addition to the `#!/bin/bash` line, there are a number of other lines that you can add
-to your script file. These lines are called "SLURM directives" and they are used to tell
-SLURM what resources you would like to allocate for your job. Here is a small table
-of the commands that you are most likely to use:
-
-| Directive                       | Description                         |
-| ------------------------------- | ----------------------------------- |
-| `#SBATCH --job-name=NAME`       | Name of the job (useful for sacct)  |
-| `#SBATCH --output=filename.out` | Standard output file                |
-| `#SBATCH --error=filename.err`  | Standard error file                 |
-| `#SBATCH --partition=PARTITION` | Specify the partition or queue      |
-| `#SBATCH --time=D-HH:MM:SS`     | Maximum runtime (wall time)         |
-| `#SBATCH --nodes=N`             | Number of nodes (just use 1 for now)|
-| `#SBATCH --ntasks=NTASKS`       | Total number of tasks (processes)   |
-| `#SBATCH --ntasks-per-node=N`   | Number of tasks per node            |
-| `#SBATCH --cpus-per-task=N`     | Number of CPUs per task             |
-| `#SBATCH --mem=SIZE`            | Memory per node (e.g., `4G`, `16G`) |
-| `#SBATCH --mail-user=USER`      | Email address for job status        |
-| `#SBATCH --requeue`             | Requeue the job if it is preempted  |
-
+| Directive                      | Description                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `#SBATCH --partition=DDRI`     | Partition/queue to run on (`DDRI` for the lab, or `general`)                                  |
+| `#SBATCH --qos=general`        | QoS tier for `--partition=general` (`general`, `protected`, or `interactive`; omit on `DDRI`) |
+| `#SBATCH --job-name=NAME`      | Name of the job (useful for `squeue` and `sacct`)                                             |
+| `#SBATCH --output=file-%j.out` | Standard output log (`%j` is replaced by the job ID)                                          |
+| `#SBATCH --error=file-%j.err`  | Standard error log (`%j` is replaced by the job ID)                                           |
+| `#SBATCH --time=HH:MM:SS`      | Maximum runtime (wall time, also `D-HH:MM:SS`)                                                |
+| `#SBATCH --cpus-per-task=N`    | Number of CPUs per task                                                                       |
+| `#SBATCH --mem=SIZE`           | Memory per node (e.g., `1G`, `8G`, `32G`)                                                     |
+| `#SBATCH --gres=gpu:N`         | Request GPUs if needed (e.g., `gpu:1`)                                                        |
+| `#SBATCH --mail-user=EMAIL`    | Email address for job notifications                                                           |
 
 ### Some small quirks of Bash to be aware of
 
-Bash is a bit of a weird programming language compared to other things that you are likely to have
-seen, so here are a list of small quirks of the language that you should be aware of:
+Bash has a few syntax rules that often trip up beginners:
 
-**There can be no spaces when assigning variables**
+**1. No spaces around `=` when assigning variables:**
 
 ```bash
-my_variable="Hello" # This is fine
-my_variable = "Hello" # This is NOT fine
+my_variable="Hello"    # Valid
+my_variable = "Hello"  # Syntax error
 ```
 
-**The `$` symbol is used to access the value of a variable**
+**2. Use `$` (and `${...}` inside strings) to read a variable:**
 
 ```bash
-my_variable=Hello
+my_variable="Hello"
 echo $my_variable
-```
-
-This will print the value of the variable `my_variable` to the screen.
-
-
-**Variable names with underscores need to be wrapped in {} when accessing them in strings**
-
-```bash
-my_variable=Hello
 echo "The value of my_variable is ${my_variable}"
 ```
 
-**Arrays are denoted with round brackets**
+**3. Arrays use parentheses and spaces (no commas), and indexing uses `${array[i]}`:**
 
 ```bash
 array1=("Hello" "World")
+echo "First item: ${array1[0]}"
+echo "Second item: ${array1[1]}"
 ```
 
-**Accessing values in an array requires both {} brackets and [] brackets**
-
-```bash
-array1=("Hello" "World")
-echo "The value of array1[0] is ${array1[0]}"
-echo ${array1[1]}
-```
-
-**Looping over indices is inclusive**
+**4. Numeric range loops `{0..2}` are inclusive of both endpoints:**
 
 ```bash
 for i in {0..2}
 do
     echo $i
 done
-```
-This will print the following to the screen:
-
-```console
-0
-1
-2    
+# Prints: 0, 1, 2
 ```
 
-**Looping over arrays is really weird**
+**5. Looping over all items in an array uses `"${array[@]}"`:**
 
 ```bash
 array1=("Hello" "World")
-for i in "${array1[@]}" # Note the @ symbol
+for item in "${array1[@]}"
 do
-    echo $i
+    echo "$item"
 done
+# Prints: Hello, World
 ```
 
-This will print the following to the screen:
+### Running scripts and fixing Windows line endings
 
-```console
-Hello
-World
-```
+- You can run a launcher script with `bash script.sh`. To run it directly as `./script.sh`, first
+  give it execute permission with `chmod +x script.sh`.
+- **Windows users:** If `sbatch` complains about `DOS line breaks` (`\r\n`), either run
+  `sed -i 's/\r$//' *.sh` on the cluster, or in VS Code click **CRLF** in the bottom-right status
+  bar, switch it to **LF**, save, and re-upload.
 
+### Standard output (`stdout`) vs. standard error (`stderr`)
 
-### Preparing a Script file for execution
+When a program prints text, Linux splits it into two streams:
 
-To run a script on the cluster (or on your local machine for that matter), you need to 
-tell the computer that the file is executable. The long and the short of it is that if you were
-to make a file called "my_script.sh" in your current directory, you would need to run the
-following command to make it executable:
+- **Standard output (`stdout`):** normal program output (goes to `#SBATCH --output=...`).
+- **Standard error (`stderr`):** warnings, progress bars, and error messages (goes to
+  `#SBATCH --error=...`). In Bash, `>&2` sends a line to standard error.
 
-```bash
-chmod +x my_script.sh
-```
+Seeing text in a `.err` or `.log` file does **not** automatically mean your job crashed since many
+tools write normal diagnostic messages to `stderr`. Always check `sacct` (`ExitCode 0:0`) to
+confirm whether a job succeeded.
 
-Otherwise, when you try to run it, you will see something like
+---
 
-```console
-permission denied: ./my_script.sh
-```
+## Example 1: Submit a simple Bash script (`ex1_simple_slurm.sh`)
 
-You technically don't need to do this if you are invoking the script using the `sbatch` command
-like this:
-
-```bash
-sbatch my_script.sh
-```
-
-but it is good practice to do so anyway.
-
-
-### Output and Error files
-
-In all likelihood, this has not come up for most people unfamiliar with the terminal, but whenever
-you print to the terminal, there are actually two different ways that a piece of text can
-be classified: as a "standard output" or as an "error". Bits of text with either of these 
-classifications tend to appear in the same place you are running something like a python script, 
-but when running a bash script, you can actually separate pieces of text with each classification
-into different files. These output categories are known as **streams** and print statements can 
-be redirected to different streams using the `>` operator. 
-
-In bash, the command to print to the standard output stream is `echo`, but if we wanted to redirect
-this output to a file, we would use the `>` operator like this:
-
-```bash
-echo "Hello from the Slurm job script!" > ex1_simple_slurm_output.out
-```
-
-This will create a BLANK file called `ex1_simple_slurm_output.out` and write the text 
-"Hello from the Slurm job script!" to the file. If we did not want to overwrite the contents
-of the file, we could use the `>>` operator instead:
-
-```bash
-echo "Hello from the Slurm job script!" >> ex1_simple_slurm_output.out
-echo "Hello again from the Slurm job script!" >> ex1_simple_slurm_output.out
-```
-
-If, however, we wanted to redirect the output to the standard error stream, we would do the 
-following:
-
-```bash
-echo "I will be printed to the standard error stream!" >&2
-```
-
-Here the `&2` is a special character that stands for the standard error stream. However, if we run
-this in our terminal, it will be a bit hard to see the difference between the two streams since
-they are both printed to the same place, so to make this distinction clearer and to put all
-of these ideas together, we have the "ex1_simple_slurm.sh" script that you can run on the cluster.
-
-
-## `ex1_simple_slurm.sh`
-
-This is a very simple script that will run on the cluster and should create two files:
-
-* `ex1_simple_slurm_output.out`
-* `ex1_simple_slurm_error.log`
-
-The first file will contain the output from the job, and the second will contain any error messages.
-You will see in the file that there are two lines of commands:
-
-```bash
-echo "Hello from the Slurm job script!" # This will appear in the output file
-echo "This is an error appearing in the slurm job script!" >&2 # This will appear in the error file
-``` 
-
-So, after running the script via
+Open [ex1_simple_slurm.sh](ex1_simple_slurm.sh) to inspect the `#SBATCH` lines and commands, then
+submit it:
 
 ```bash
 sbatch ex1_simple_slurm.sh
 ```
 
-you should see "Hello from the Slurm job script!" in the file `ex1_simple_slurm_output.out` and
-"This is an error appearing in the slurm job script!" in the file `ex1_simple_slurm_error.log`.
+Slurm prints a job ID (for example, `Submitted batch job 12345`). Because the script uses `%j` in
+its output and error filenames, each run gets its own files: `ex1-12345.out` and `ex1-12345.err`.
 
-
-## `ex2_running_subscripts.sh`
-
-Like the previous script, this script is pretty simple. In all likelihood, when you are running
-things on the cluster, you will want to run a bunch of jobs all at once. Generally, the best
-way to do this is to create a script that will then generate a bunch of jobs for you. This script
-just creates a single job that will print to the "single_sub_slurm_output.out" file.
-
-You should execute this file using
+Once `sacct -j 12345` shows `COMPLETED`, read both files (substituting your job ID):
 
 ```bash
-./ex2_running_subscripts.sh
+cat ex1-12345.out
+cat ex1-12345.err
 ```
 
-## `ex3_running_subscripts_with_arguments.sh`
+You should see the greeting in `.out` and the demonstration `stderr` line in `.err`.
 
-In the previous script, we just created a single job that ran on the cluster, but in the real
-world, we will probably want to run a bunch of jobs with different arguments. This can
-actually be done by passing the arguments as parameters to the child script. The child 
-script can then access these parameters using the special vairable names `$1`, `$2`, etc.
+---
 
-Here is an example bash script that takes in two arguments and then prints them to the screen:
+## Example 2: Submit a job from a launcher script (`ex2_running_subscripts.sh`)
+
+When you want to launch jobs programmatically, it is common to have a small **launcher script**
+that runs on the login node and calls `sbatch` on a **child script**
+([ex2_example_child_script.sh](ex2_example_child_script.sh)).
+
+Run the launcher:
 
 ```bash
-#!/bin/bash
-
-arg1=$1
-arg2=$2
-
-echo "Argument 1: $arg1"
-echo "Argument 2: $arg2"
+bash ex2_running_subscripts.sh
 ```
 
-This script can be run on the command line like this:
+Once the submitted job completes, check `ex2-JOBID.out` (using the job ID printed to the screen)
+to see the greeting from the child script.
+
+---
+
+## Example 3: Launch multiple jobs with Bash arguments (`ex3_running_subscripts_with_arguments.sh`)
+
+A child script can read command-line arguments passed after its filename using `$1` (first
+argument), `$2` (second argument), and so on.
+
+First, try running the tiny standalone script
+[ex3_example_argument_script.sh](ex3_example_argument_script.sh) directly to see how `$1` and `$2`
+work:
 
 ```bash
-./ex3_example_argument_script.sh "Hello" "World"
+bash ex3_example_argument_script.sh "Hello" "World"
 ```
 
-This will print the following to the screen:
+It prints:
 
-```console
+```text
 Argument 1: Hello
 Argument 2: World
 ```
 
-Okay, so we can now make a list of arguments to pass to our child script, and we do that in
-the `ex3_running_subscripts_with_arguments.sh` file. Feel free to dig into these files and see 
-what happens when you execute the following command:
+Now run the Slurm launcher
+[ex3_running_subscripts_with_arguments.sh](ex3_running_subscripts_with_arguments.sh):
 
-```console
-./ex3_running_subscripts_with_arguments.sh
+```bash
+bash ex3_running_subscripts_with_arguments.sh
 ```
 
-## `ex4_running_subscripts_with_python_clis.sh`
+Look at what it does:
 
-Okay, so the previous script allowed us to call a bash subscript from within a bash script,
-but we like to use python, so how to we modify the above approach to use our perferred
-programming language? Well, we just need to build a simple Command Line Interface (CLI) for
-our python script. We will do this by using the `click` python package since its interface
-is pretty self-explanatory.
+1. Creates `slurm_outputs/` and `slurm_logs/` first (Slurm opens log files _before_ the child
+   script starts, so those folders must already exist).
+2. Loops over two Bash arrays and submits **two** jobs to
+   [ex3_example_child_script_with_arguments.sh](ex3_example_child_script_with_arguments.sh): one
+   with `"Goodbye" "Mars"` and one with `"Hello" "World"`.
 
-Here is all the code that we need to make a simple python CLI:
+After both jobs finish, check the files created inside `slurm_outputs/` and `slurm_logs/`.
 
-```python
-import click
+---
 
-@click.command()
-@click.argument('--arg1')
-@click.argument('--arg2')
-def main(arg1, arg2):
-    print(f"Python Argument 1: {arg1}")
-    print(f"Python Argument 2: {arg2}")
-    print("ERROR: This is a simulated error.", file=sys.stderr)
-    
-if __name__ == '__main__':
-    main()
+## Example 4: Pass arguments to a Python CLI (`ex4_running_subscripts_with_python_clis.sh`)
+
+Most of the time you will want to run Python code with different parameters. A clean way to do
+this is to turn your Python script into a command-line interface (CLI) using Python's built-in
+`argparse` module, as shown in [ex4_cli_example.py](ex4_cli_example.py).
+
+### Prerequisite: `uv`
+
+Make sure you have installed [`uv` in your home folder](../Python_with_uv.md). Because `argparse`
+is part of Python's standard library, this example needs no extra packages.
+
+You can test the Python script quickly by itself (or inside an interactive session):
+
+```bash
+uv run python ex4_cli_example.py --arg1="Hello" --arg2="World"
 ```
 
-The `@click.command()` decorator is used to tell the python interpreter that this is a CLI
-and that it should be run when the file is executed. We can then use this CLI from the terminal
-like this:
+Now submit the two Python batch jobs with the launcher:
 
-```console
-python ex4_cli_example.py --arg1='Hello' --arg2='World'
+```bash
+bash ex4_running_subscripts_with_python_clis.sh
 ```
 
+Open
+[ex4_example_python_run_script_with_arguments.sh](ex4_example_python_run_script_with_arguments.sh)
+to see how it calls `uv run python ex4_cli_example.py --arg1="$1" --arg2="$2"`. (For a real
+project with a `pyproject.toml`, run `uv sync` once beforehand and use `uv run --no-sync` in your
+Slurm script.)
 
-This will print the following to the screen:
+Once the jobs finish, inspect the new `ex4_*` files in `slurm_outputs/` (you should see
+`Python Argument 1` and `Python Argument 2`) and `slurm_logs/` (which contains the simulated error
+message printed to `sys.stderr`). Use `sacct` to confirm both jobs completed with exit code `0:0`.
 
-```console
-Python Argument 1: Hello
-Python Argument 2: World
-```
+---
 
-The `--arg1` and `--arg2` flags are used to pass the arguments to the python script just like
-how keyword arguments are passed to a python function.
+## Scaling up beyond a handful of jobs
 
-
-When it comes to batching things with SLURM, not a whole lot changes from what we did in
-the previous example as you can see if you dig through the files. To watch everything in action,
-you can run the following command:
-
-```console
-./ex4_running_subscripts_with_python_clis.sh
-```
+For a large set of inputs (dozens or hundreds of parameter combinations), DSI recommends using a
+**Slurm job array** (`#SBATCH --array=0-99%20`) rather than a loop of `sbatch` calls so you stay
+within queue limits and keep cluster scheduling fair. See
+[DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/) and
+[DSI environment management](https://cluster-policy.ds.uchicago.edu/using-the-cluster/environments/).

@@ -1,111 +1,141 @@
 # Moving Files to and from the Cluster
 
-We'll talk about two ways of moving files to and from the cluster: using the terminal
-and using an application like FileZilla.
+There are two main ways to transfer files between your local machine and the DSI cluster:
 
-## Using the Terminal
+1. **In the terminal** using `sftp`, `scp`, or `rsync` (fast and built-in once your SSH shortcuts
+   are set up).
+2. **With a graphical app** like **FileZilla** (drag-and-drop between two panels, no terminal
+   commands required).
 
-There are a lot of ways to move files to and from the cluster, but the most common way is to just
-use the `sftp` command. If I am in a directory on my local machine containing the file 
-"local_file.txt"
+> **Important:** Run all terminal transfer commands (`sftp`, `scp`, `rsync`) in a **local**
+> Terminal or PowerShell window on your **local machine** (not inside an SSH session on the
+> cluster), and always use the **`hpc-transfer`** shortcut rather than `hpc` (because `hpc` runs a
+> shell command on login that interferes with `sftp` and `rsync`).
+>
+> If you are off campus, make sure **UChicago cVPN** is connected first.
 
-```console
-% ls
+Before you start, keep your SSH window open on the login node and run `pwd` and `ls` in your
+cluster folder so you can copy the exact remote path and filenames (for example,
+`/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job` and `slurm-12345.out`).
 
-local_file.txt
+---
+
+## Option 1: Using the terminal
+
+### SFTP (interactive uploads and downloads)
+
+Open a **second Terminal or PowerShell window on your local machine** and connect with `sftp`:
+
+```bash
+sftp hpc-transfer
 ```
 
-I can use the `sftp` command to move this file to the cluster:
+You will see an `sftp>` prompt. Inside SFTP:
 
-```console
-% sftp <NETID>@unicorn-login.coecis.cornell.edu
+- Normal commands (`pwd`, `cd`, `ls`) operate on the **cluster**.
+- Commands starting with `l` (`lpwd`, `lcd`, `lls`) operate on your **local machine**.
 
-sftp> cd /path/to/directory/on/cluster
-sftp> put local_file.txt
-```
+#### Download a file from the cluster to your local machine (`get`)
 
-This will ask you for your password, and then it will upload the file to the cluster with the put
-command. Likewise, if you would like to download a file from the cluster, you can use the `get`
-command:
-
-```console
-sftp> cd /path/to/directory/on/cluster
-sftp> get cluster_file.txt
-```
-
-Then if you exit the `sftp` session using `quit`, you will see the file on your local machine:
-
-```console
+```text
+sftp> lpwd
+sftp> cd /net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job
+sftp> ls
+sftp> get slurm-12345.out
 sftp> quit
-
-% ls
-
-cluster_file.txt
-local_file.txt
 ```
 
-If you want to move a whole directory, you can specify the `-r` flag to the `put` command:
+After `quit`, run `ls` in your local terminal. You will see `slurm-12345.out` in the local folder
+shown by `lpwd`, ready to open on your local machine.
 
-```console
-% ls
-local_directory/
+#### Upload a file or folder from your local machine to the cluster (`put`)
 
-% sftp <NETID>@unicorn-login.coecis.cornell.edu
-
-sftp> cd /path/to/directory/on/cluster
-sftp> put -r local_directory
+```text
+sftp> lcd /path/to/local/folder
+sftp> cd /net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job
+sftp> put my_script.sh
+sftp> put -r Slurm_examples
+sftp> quit
 ```
 
-When moving a lot of large files, it is better to use the `rsync` command instead of `sftp`
-because `rsync` allows you to continue from where you left off if the file transfer is interrupted.
-Here is the basic syntax for using `rsync`:
+The `-r` flag copies an entire folder and everything inside it. Note that `get` and `put` will
+overwrite a file with the same name at the destination.
 
-```console
-rsync -avzP <source> <destination>
+### Quick one-line copies (`scp`)
+
+If you already know both paths, `scp` copies a file in a single command (still run from your
+**local machine**):
+
+```bash
+# Download one file from cluster to your current local folder (.)
+scp hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job/slurm-12345.out .
+
+# Upload a whole folder from your local machine to the cluster
+scp -r Slurm_examples hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job/
 ```
 
-The `-a` flag tells `rsync` to copy all files and directories recursively, the `-v` flag tells
-`rsync` to be verbose, the `-z` flag tells `rsync` to compress the data being sent, and the `-P`
-allows you to resume a file transfer if it is interrupted.
+### Large or resumable transfers (`rsync`)
 
-Here is an example of using `rsync` to move a directory from the cluster to your local machine:
+When transferring many files or large datasets, `rsync` is better than `sftp` or `scp` because it
+only sends changes and can **resume where it left off** if your connection drops (available on
+Mac, Linux, and Windows WSL):
 
-```console
-% rsync -avzP <NETID>@unicorn-login.coecis.cornell.edu:/path/to/directory/on/cluster/ /path/to/local/directory/
+```bash
+# Upload the contents of a local folder to the cluster
+rsync -avzP /path/to/local/folder/ hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/target_folder/
+
+# Download the contents of a cluster folder to your local machine
+rsync -avzP hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/target_folder/ /path/to/local/folder/
 ```
 
-And here is an example of using `rsync` to move a directory from your local machine to the cluster:
+What the flags mean:
 
-```console
-% rsync -avzP /path/to/local/directory/ <NETID>@unicorn-login.coecis.cornell.edu:/path/to/directory/on/cluster/
-```
+- `-a`: archive mode (copies folders recursively and preserves permissions and timestamps)
+- `-v`: verbose (shows which files are being copied)
+- `-z`: compresses data during transfer
+- `-P`: shows progress and keeps partial files so you can rerun the same command to resume after
+  an interruption
 
-## Using FileZilla
+_(Pay attention to trailing slashes `/` on folder paths: a trailing slash copies the **contents**
+of the folder rather than creating an extra nested folder.)_
 
-FileZilla is a free application that allows you to transfer files and folders between your local
-machine and the cluster. Under the hood, it uses the `sftp` protocol, so it is very similar to
-the `sftp` command we used above, but it has a graphical user interface that makes it a bit
-friendlier to use.
+For more examples, see
+[DSI's rsync & scp guide](https://cluster-policy.ds.uchicago.edu/advanced-topics/rsync-scp/).
 
-First, you will need to install FileZilla on your local machine by downloading the installer
-from the [FileZilla website](https://filezilla-project.org/download.php?type=client).
+---
 
-When you have installed FileZilla, you can open it and you should see something like this:
+## Option 2: Using FileZilla (graphical drag-and-drop)
 
-![FileZilla Main Window](./images/Filezilla_blank.png)
+**FileZilla Client** is a free desktop app that uses SFTP under the hood and lets you drag and
+drop files between your local machine and the cluster.
 
-At the top of the window, you will need to fill in the following fields:
+1. Download and install **FileZilla Client** (not Server) from the
+   [FileZilla website](https://filezilla-project.org/download.php?type=client).
+2. Open FileZilla. You will see a window split into a local side (left) and a remote side (right):
 
-- Host Name: unicorn-login.coecis.cornell.edu
-- User Name: YOUR_NETID
-- Password: YOUR_NETID_PASSWORD
-- Port: 22
+   ![FileZilla Main Window](./images/Filezilla_blank.png)
 
+3. To connect using your SSH key, open **File → Site Manager → New site** (name it `UChicago DSI`)
+   and enter:
+   - **Protocol:** `SFTP - SSH File Transfer Protocol`
+   - **Host:** `login.ds.uchicago.edu`
+   - **Port:** `22`
+   - **Logon Type:** `Key file`
+   - **User:** your UChicago CNetID
+   - **Key file:** browse to your private key (`~/.ssh/id_ed25519` on Mac/Linux or
+     `C:\Users\<you>\.ssh\id_ed25519` on Windows). FileZilla uses this file locally to sign in; if
+     it asks to convert the key format, click OK and save the converted copy on your local
+     machine. _(Alternatively, you can set **Logon Type** to `Ask for password` and enter your
+     CNet password when connecting.)_
+4. Click **Connect**. If prompted about an unknown host key on your first connection, click **OK**
+   to trust `login.ds.uchicago.edu`.
+5. Once connected:
+   - The **left pane** is your **local machine**.
+   - The **right pane** is the **DSI cluster**.
+   - Paste your cluster folder path (for example,
+     `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job`) into the **Remote site** box on the
+     right and press **Enter**.
+   - **Drag and drop** files from right to left to download, or from left to right to upload.
 
-Then hit connect. If everything goes well, you should see something like this:
-
-![FileZilla Main Window](./images/Filezilla_Connected.png)
-
-From there, you just need to navigate the directory on you local machine and to the directory
-on the cluster that you would like to transfer files to and from, and then it's as simple as
-dragging and dropping files between the two windows at the bottom of the interface.
+For more help configuring SSH keys in FileZilla, see
+[FileZilla SSH private key setup](https://filezillapro.com/docs/v3/basic-usage-instructions/ssh-private-keys-for-sftp/).

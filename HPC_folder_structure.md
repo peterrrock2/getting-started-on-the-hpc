@@ -1,32 +1,88 @@
-# HPC Folder Structure
+# HPC Folder Structure and Storage on DSI
 
-This file contains information about the basic structure of the
-folders that you will be using on the HPC.
+On a cluster, different folders live on different storage systems with different size limits,
+speeds, and backup policies. Knowing where to put your files prevents quota errors and keeps your
+work safe.
 
-First of all, your personal directory is located at `/home/<NETID>`.
-These folders exist, but are very small (maximum capacity of 30G) as
-they are only intended to contain your profile settings files (DOT files).
+---
 
-The real location that you will want to keep the majority of your files
-will be in the lab's shared folder located at `/share/duchin/lab_shared`.
-Here is a high-level view of what the basic file structure for the HPC
-looks like:
+## Overview of DSI storage locations
 
-```console
-share
-└── duchin
-    ├── backup
-    ├── gurobi
-    ├── lab_shared
-    │   └── user_scrap
-    ├── other_files
-    └── personal_dirs
-        └── peter
+| Location                 | Path                               | Quota                                     | Backed up? | What belongs there                                                                                                                                                                                                     |
+| ------------------------ | ---------------------------------- | ----------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Home directory** (`~`) | `/home/<YOUR_CNETID>`              | **50 GB** (strict, cannot be increased)   | Yes        | Personal config files (`.ssh`, `.bashrc`), [`uv`](Python_with_uv.md) (`~/.local/`, `~/.cache/uv`), and optional [Miniforge](Miniforge.md) (`~/miniforge3`). **Do not** store large datasets or run heavy job I/O here. |
+| **Lab project space**    | `/net/spaces/mduchin/dnd_shared`   | Shared group allocation                   | Yes        | **Your main workspace** for research code, scripts, shared datasets, and results. Create your own subfolder (`$USER/`) inside it.                                                                                      |
+| **Shared scratch**       | `/net/spaces/scratch/...`          | Temporary shared space                    | **No**     | Temporary intermediate files shared across jobs. Files not accessed for **60 days** are automatically purged.                                                                                                          |
+| **Node-local scratch**   | `/local/scratch/<CNetID>_<JOBID>/` | Requested per job (`--gres=local:<SIZE>`) | **No**     | Ultra-fast temporary SSD/NVMe on a single compute node. **Automatically wiped** when your job ends, so copy results back before it finishes.                                                                           |
+
+---
+
+## Where the lab works
+
+For day-to-day lab work, keep your code, data, and Slurm outputs inside your personal subfolder of
+the lab's shared directory:
+
+```text
+/home/<YOUR_CNETID>/                     # Your home folder (50 GB limit)
+├── .ssh/                                # SSH authorized_keys
+├── .bashrc                              # Shell startup settings
+├── .local/                              # uv binary and managed Python installs
+├── .cache/uv/                           # uv package cache
+└── miniforge3/                          # Optional Miniforge (Conda) installation
+
+/net/spaces/mduchin/dnd_shared/          # Lab shared project space (Lustre)
+└── <YOUR_CNETID>/                       # Your personal working folder
+    ├── first-job/                       # Practice Slurm job folder
+    └── <your_project>/                  # Code, inputs, and results
 ```
 
-You may make your own personal directory in the "personal_dirs" folder. However, should anything
-go wrong, this folder will not be backed up. The main folder to use for most summer work will be
-the "lab_shared" folder. All work inside of here will be backed-up every few days, including the
-"user_scrap" folder. The general recommendation is that you have a folder for your particular
-project, and then if you have some things that you would like to test, then do that in the
-"user_scrap" folder.
+Both **login nodes** and **compute nodes** can see `/home/<YOUR_CNETID>` and
+`/net/spaces/mduchin/dnd_shared`. That means when you submit a Slurm job from your folder in
+`/net/spaces/mduchin/dnd_shared`, the compute node reads your scripts from there and writes its
+output files right back to the same folder.
+
+---
+
+## Good habits for DSI's Lustre storage (`/net/spaces`)
+
+DSI stores shared project and scratch directories on a high-performance parallel filesystem called
+**Lustre** mounted at `/net/spaces`:
+
+- Research projects follow `/net/spaces/<PI_CNETID>/<PROJECT>` (for the lab:
+  `/net/spaces/mduchin/dnd_shared`).
+- Clinic and course projects follow `/net/spaces/clinic/<PROJECT>`.
+- Scratch spaces live under `/net/spaces/scratch/`.
+
+Lustre is great for large datasets and parallel compute jobs, **but it slows down when someone
+puts tens of thousands of tiny files on it** (such as huge package caches, Conda installations, or
+unpacked archive trees). Keeping `uv` ([Python_with_uv.md](Python_with_uv.md)) and Miniforge
+([Miniforge.md](Miniforge.md)) in your **home folder** avoids putting that churn on `/net/spaces`.
+You should also keep your own backup copies (for example, on GitHub or your local machine) of
+irreplaceable code and final results.
+
+For more details, see:
+
+- [DSI storage overview](https://cluster-policy.ds.uchicago.edu/using-the-cluster/storage-overview/)
+- [Using Lustre on DSI](https://cluster-policy.ds.uchicago.edu/using-the-cluster/lustre/)
+- [Node-local storage](https://cluster-policy.ds.uchicago.edu/using-the-cluster/node-local-storage/)
+- [DSI general usage policy](https://cluster-policy.ds.uchicago.edu/policies/general/)
+
+---
+
+## Checking how much space you are using
+
+On a DSI login node, you can check your storage allocations and usage with these commands:
+
+```bash
+# Show storage allocations associated with your DSI account
+dsiquota
+
+# Show your usage on the /net/spaces Lustre filesystem
+lfs quota -h -u "$USER" /net/spaces
+
+# See which folders inside your home directory are using the most space
+du -sh ~/*
+```
+
+See [DSI checking usage](https://cluster-policy.ds.uchicago.edu/using-the-cluster/checking-usage/)
+for more quota and monitoring commands.

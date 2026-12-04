@@ -1,24 +1,13 @@
 #!/bin/bash
-#SBATCH --mem=1G  # Request 1 GB of memory
-#SBATCH --time=00:05:00  # Request 5 minutes of runtime
-#SBATCH --job-name=child_process_with_arguments # Set the job name to "child_process_with_arguments"
-#SBATCH --output=slurm_outputs/ex3_arguments_slurm_output_%j.out # The %j will be replaced with the SLURM job ID
-#SBATCH --error=slurm_logs/ex3_arguments_slurm_error_%j.log # The %j will be replaced with the SLURM job ID
+#SBATCH --partition=DDRI
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=1G
+#SBATCH --time=00:05:00
+#SBATCH --job-name=child_process_with_arguments
+#SBATCH --output=slurm_outputs/ex3_arguments_slurm_output_%j.out
+#SBATCH --error=slurm_logs/ex3_arguments_slurm_error_%j.log
 
-
-command=$0 # Get the name of the command being executed currently
-arg1=$1 # Get the first argument passed to the script
-arg2=$2 # Get the second argument passed to the script
-
-
-# Print the job name and ID to the output stream
-echo "Job Name: $SLURM_JOB_NAME" 
+echo "Job Name: $SLURM_JOB_NAME"
 echo "Job ID: $SLURM_JOB_ID"
-
-# Print the job name and ID to the output stream 
-echo "Job Name: $SLURM_JOB_NAME" >$2
-echo "Job ID: $SLURM_JOB_ID" >$2
-
-echo "Current command: $command"
-echo "Argument 1: $arg1"
-echo "Argument 2: $arg2"
+echo "Argument 1: $1"
+echo "Argument 2: $2"

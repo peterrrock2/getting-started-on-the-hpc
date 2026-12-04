@@ -1,144 +1,218 @@
-# Simple Linux Utility for Resource Management (SLURM)
+# Running Jobs with Slurm (SLURM)
 
-There is a ton of stuff that you can actually do with SLURM if you are an experienced user,
-but, for the most part, you will only need to know a few commands to begin working
-on the cluster:
+**Slurm** (Simple Linux Utility for Resource Management) is the scheduling system that manages all
+the CPUs, GPUs, and memory on the DSI cluster. Instead of running heavy programs directly on the
+login node, you hand them to Slurm, which runs them on a compute node even after you disconnect or
+shut down your local machine.
 
-- `sbatch`: Submit a job to the cluster
-- `squeue`: Get information about the jobs that are currently in the job queue
-- `sacct`: Get information about a job that has been run
+There is a lot Slurm can do, but to get started you only need **four commands**:
 
-Below, you will find a description of what each of these commands does, and in the folder
-`Slurm_examples` you will find some example scripts that can help you with getting some 
-slurm jobs up and running.
+- `sbatch`: submit a batch job to run in the background
+- `squeue`: check jobs currently waiting or running in the queue
+- `sacct`: check the status, runtime, and memory used by finished jobs
+- `scancel`: stop a waiting or running job
 
-> Note: If you ever plan to run > 200 jobs, you should talk to me about it first. There
-> are ways to do this without hogging resources on the cluster (we would like to be good
-> neighbors with other researchers).
+> **Be a good neighbor:** DSI limits users to **24 concurrent jobs** and **200 submitted jobs** in
+> the default `general` tier. If you ever plan to run a large sweep (more than ~50–100 jobs), talk
+> to your mentor first about using **Slurm job arrays** with concurrency limits.
 
-## `sbatch`
+---
 
-The `sbatch` command is the command that you are likely to use the most when working with
-the cluster. This is the command that you will use to discharge jobs to particular nodes
-in the cluster, and most of the time, you will be doing this using something like 
+## Part 1: Run your first Slurm job
 
-```console
+Start in your SSH window signed in to a DSI **login node** (if you are currently inside an
+interactive compute-node session, type `exit` first).
+
+### 1. Make a practice folder
+
+Move to the lab's shared directory and create your own practice folder:
+
+```bash
+cd /net/spaces/mduchin/dnd_shared
+mkdir -p "$USER/first-job" && cd "$USER/first-job"
+pwd
+```
+
+The last line should print `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job`. Save that
+path so you can easily find your files again. _(If `cd` prints `No such file or directory` or
+`Permission denied`, check your lab access with your mentor first.)_
+
+### 2. Submit a one-line job
+
+Ask a compute node to run `hostname` and save the answer to a file:
+
+```bash
+sbatch --partition=DDRI --cpus-per-task=1 --mem=1G --time=00:05:00 --wrap=hostname
+```
+
+Slurm will reply with something like:
+
+```text
+Submitted batch job 12345
+```
+
+Write down **your** job number. Here is what each option requests:
+
+- `--partition=DDRI`: use the lab's `DDRI` partition.
+- `--cpus-per-task=1 --mem=1G --time=00:05:00`: reserve 1 CPU and 1 GB of RAM for up to 5 minutes.
+- `--wrap=hostname`: run the `hostname` command on the compute node.
+
+### 3. Check your job and read the output
+
+Check the queue:
+
+```bash
+squeue -u "$USER"
+```
+
+In the `ST` (state) column, `PD` means **pending** (waiting in line) and `R` means **running**.
+Because `hostname` finishes in a second, the job may already be gone from `squeue`. Check its
+completion history with `sacct` (replacing `12345` with your job ID):
+
+```bash
+sacct -j 12345 --format=JobID,State,ExitCode,Elapsed
+```
+
+Once the row for your job ID shows `COMPLETED` and `0:0`, read the output file Slurm created in
+your folder:
+
+```bash
+cat slurm-12345.out
+```
+
+Compare the machine name printed inside `slurm-12345.out` (the **compute node**) with the output
+of running `hostname` right now in your terminal (the **login node**) to confirm they are
+different machines. You can now try
+[downloading `slurm-12345.out` to your local machine](Moving_files_to_and_from_the_cluster.md).
+
+---
+
+## Part 2: DSI partitions and Quality of Service (QoS) tiers
+
+Every job on the DSI cluster runs on a **partition** (a pool of machines):
+
+- **`--partition=DDRI` (lab partition):** Because the lab owns the `DDRI` node, DSI's QoS tiers do
+  not apply to lab jobs here; omit `--qos` when submitting to `DDRI`.
+- **`--partition=general` (shared cluster queue):** When submitting to the shared `general`
+  partition, DSI uses three **QoS tiers** to control priority, preemption, and limits:
+
+| QoS Tier (`general` partition) | Flag                        | Preemptable?                       | Limits per user                                                        | Best for                                                                                     |
+| ------------------------------ | --------------------------- | ---------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **`general`** _(default)_      | `--qos=general` _(or omit)_ | Yes (5-min warning, auto-requeues) | Up to 24 running / 200 submitted; 12 hr default wall time              | Normal batch jobs, sweeps, running multiple scripts at once. Save checkpoints for long runs. |
+| **`protected`**                | `--qos=protected`           | **No**                             | **1 job at a time** (`DenyOnLimit`); max 2 hr wall time                | Learning the cluster, short tests, or short critical runs that must not be interrupted.      |
+| **`interactive`**              | `--qos=interactive`         | **No** (highest priority)          | **1 session at a time**; max 4 hr; up to 32 CPUs / 256 GB RAM / 2 GPUs | Live terminal work and VS Code on the `general` partition.                                   |
+
+> **Tip:** On the `general` partition, submitting a second job with `--qos=protected` while one is
+> already running or pending is immediately rejected (`DenyOnLimit`). Omit `--qos` whenever you
+> want to submit multiple batch jobs to `general` at once.
+
+See
+[DSI scheduling policy and limits](https://cluster-policy.ds.uchicago.edu/policies/scheduling/)
+and [DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/).
+
+---
+
+## Part 3: Command reference
+
+### `sbatch`: Submit a script
+
+For real work, you put your commands into a Bash script (like `my_script.sh`) and submit it with:
+
+```bash
 sbatch my_script.sh
 ```
 
-The `sbatch` command also comes with a number of flags that you can specify either inside of the
-bash script file (like the "my_script.sh" file given above) or you can specify them
-from the command line. Here are some of the ones that I use most often
+You can pass resource options either on the command line or as `#SBATCH` lines at the top of your
+script. Here are the most common flags:
 
-```console
+| Flag                      | Meaning                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `-J`, `--job-name=NAME`   | Friendly name for your job (makes `squeue` and `sacct` easier to read)                                             |
+| `-p`, `--partition=PART`  | Partition to run on (`DDRI` for the lab, or `general`)                                                             |
+| `--qos=TIER`              | Quality of Service tier for `--partition=general` (`general`, `protected`, or `interactive`; not needed on `DDRI`) |
+| `-c`, `--cpus-per-task=N` | Number of CPU cores per task (for multiprocessing)                                                                 |
+| `--mem=SIZE`              | Memory requested per node (e.g., `2G`, `16G`, `64G`)                                                               |
+| `--gres=gpu:N`            | Request GPUs (e.g., `--gres=gpu:1`); use `--gres=local:50G` for node-local scratch                                 |
+| `-t`, `--time=TIME`       | Maximum runtime (`HH:MM:SS` or `D-HH:MM:SS`)                                                                       |
+| `-o`, `--output=FILE`     | File for standard output (`%j` is replaced with the job ID)                                                        |
+| `-e`, `--error=FILE`      | File for standard error (`%j` is replaced with the job ID)                                                         |
+| `--mail-user=EMAIL`       | Email address for notifications (pair with `--mail-type=END,FAIL`)                                                 |
+| `--wrap="CMD"`            | Submit a quick one-line command without writing a script file                                                      |
 
-  -J, --job-name=jobname      name of job
-
-  -c, --cpus-per-task=ncpus   number of cpus required per task (allows for multiprocessing)
-
-  -p, --partition=partition   partition requested (rarely used)
-
-  -t, --time=minutes          time limit # Can also be formatted days-HH:MM:SS
-      --mem=MB                minimum amount of real memory
-
-
-      --mail-user=user        who to send email notification for job state
-
-  -e, --error=err             file for batch script's standard error
-  -o, --output=out            file for batch script's standard output
-
-      --wrap[=command string] wrap command string in a sh script and submit
-```
-
-So an example call to `sbatch` might look like this:
-
-```console
-sbatch --job-name=my_job --cups-per-task=4 -time=01:00:00 --mem=2G my_script.sh
-```
-
-If you wanted to specify the above options in the script file instead of on the command line,
-you would put the following lines at the top of your script file:
+Putting those options inside `my_script.sh` looks like this:
 
 ```bash
 #!/bin/bash
 
-# Note there are NO SPACES between the `#` and the `SBATCH` below
-# THIS IS VERY IMPORTANT!!! If you add a space, SLURM will think that the line is
-# a comment and not a SLURM directive and will thus not apply the options appropriately.
+# IMPORTANT: There must be NO SPACE between # and SBATCH!
+# If you write "# SBATCH", Slurm treats it as an ordinary comment and ignores it.
+# All #SBATCH lines must appear BEFORE your first shell command.
 
+#SBATCH --partition=DDRI
 #SBATCH --job-name=my_job
 #SBATCH --cpus-per-task=4
+#SBATCH --mem=4G
 #SBATCH --time=01:00:00
-#SBATCH --mem=2G
+#SBATCH --output=my_job-%j.out
+#SBATCH --error=my_job-%j.err
 
-# This will add the output and error files. These can be really useful for debugging
-#SBATCH --output=my_job.out
-#SBATCH --error=my_job.err
-
-
-
-# The rest of the script goes here
+# Your actual commands go below here:
+echo "Running on $(hostname)"
 ```
 
-## `squeue`
+### `squeue`: Check running and waiting jobs
 
-The `squeue` command is used to get information about the jobs that are currently in the queue.
-You can call the command with no arguments to see all of the jobs in the queue, but that will
-probably not be very useful to you. Instead, you can use the `-u` flag to see only the jobs that
-a particular user has in the queue:
+See all of your own jobs in the queue:
 
-```console
-squeue -u <NETID>
+```bash
+squeue -u "$USER"
 ```
 
-This will give you a bunch of information, but the formatting is not the best. Here is another
-option that will give you longer job names and formats the output a bit better:
+For wider job names and a cleaner table layout, you can specify a custom format:
 
-```console
-squeue -o "%8i %10P %30j %8T %10M %5D %R" -u <NETID>
+```bash
+squeue -o "%10i %10P %30j %8T %10M %5D %R" -u "$USER"
 ```
 
+### `sacct`: Inspect finished jobs and memory usage
 
-## `sacct`
+`sacct` shows whether a finished job succeeded and how many resources it actually used, which is
+helpful for debugging and tuning `--mem` and `--time` for future runs:
 
-The `sacct` command is used to get information about a job that has been run. Mainly, this
-command is used to get information about the job's exit status, which is useful for debugging
-and for benchmarking the resources that you need for later jobs. The basic syntax for this
-command is:
-
-```console
-(mggg) 22:39:46 ❯ sacct -j 8068729
-
-JobID           JobName  Partition    Account  AllocCPUS      State ExitCode
------------- ---------- ---------- ---------- ---------- ---------- --------
-8068729      1M_NYS_pr+     duchin     duchin          4  COMPLETED      0:0
-8068729.bat+      batch                duchin          4  COMPLETED      0:0
-8068729.ext+     extern                duchin          4  COMPLETED      0:0
+```bash
+sacct --format=JobID,JobName,Partition,AllocCPUS,State,MaxRSS,ExitCode,Elapsed -j 12345
 ```
 
-(Ignore the `(mggg) 22:39:46 ❯` part, that is just my terminal prompt). A more useful
-version of this command is probably something like this:
+Example output:
 
-
-```console
-(mggg) 22:57:35 ❯ sacct --format=JobID,JobName,Partition,AllocCPUS,AllocTRES,State,MAXRSS,ExitCode,Elapsed -j 8068729
-
-JobID           JobName  Partition  AllocCPUS  AllocTRES      State     MaxRSS ExitCode    Elapsed
------------- ---------- ---------- ---------- ---------- ---------- ---------- -------- ----------
-8068729      1M_NYS_pr+     duchin          4 billing=4+  COMPLETED                 0:0   08:31:55
-8068729.bat+      batch                     4 cpu=4,mem+  COMPLETED   1727032K      0:0   08:31:55
-8068729.ext+     extern                     4 billing=4+  COMPLETED       580K      0:0   08:31:55
+```text
+JobID           JobName  Partition  AllocCPUS      State     MaxRSS ExitCode    Elapsed
+------------ ---------- ---------- ---------- ---------- ---------- -------- ----------
+12345         my_job          DDRI          4  COMPLETED                 0:0   00:12:41
+12345.batch       batch                     4  COMPLETED   1727032K      0:0   00:12:41
+12345.extern     extern                     4  COMPLETED       580K      0:0   00:12:41
 ```
 
-The `--format` flag allows you to specify which fields you want to see in the output. In the
-above example, I have specified the following fields:
+Key columns to read:
 
-- `JobID`: The ID of the job
-- `JobName`: The name of the job
-- `Partition`: The partition that the job was run on
-- `AllocCPUS`: The number of CPUs allocated to the job
-- `AllocTRES`: The resources allocated to the job (e.g., memory)
-- `State`: The state of the job (e.g., COMPLETED, FAILED, etc.)
-- `MAXRSS`: The maximum resident set size of the job (i.e., the maximum amount of memory used by the job)
-- `ExitCode`: The exit code of the job (0 means success)
-- `Elapsed`: The elapsed time of the job (i.e., how long the job ran for)
+- **`State`:** `COMPLETED` means it finished; `FAILED`, `TIMEOUT`, or `OUT_OF_MEMORY` tell you why
+  it stopped.
+- **`MaxRSS`:** peak memory actually used (shown on the `.batch` row, e.g., `1727032K` ≈ 1.7 GB).
+- **`ExitCode`:** `0:0` means success whereas any non-zero number means your program returned an
+  error (check your `.err` log file).
+- **`Elapsed`:** how long the job ran.
+
+### `scancel`: Cancel a job
+
+```bash
+scancel 12345          # Cancel one specific job by ID
+scancel -u "$USER"     # Cancel ALL of your pending and running jobs (use with caution)
+```
+
+---
+
+## Next step: Worked Slurm examples
+
+Ready to submit real scripts and run Python jobs? Head to
+[Slurm_examples/README.md](Slurm_examples/README.md) for four step-by-step examples that build
+from a simple Bash script up to passing arguments to a Python CLI.

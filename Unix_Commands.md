@@ -1,134 +1,157 @@
-# Unix Commands
+# Unix Commands Cheat Sheet
 
-This file contains some basic information about some basic Unix commands. You will need these
-to interact effectively with the cluster.
+The DSI cluster runs Linux. When you connect over SSH, you interact with the cluster by typing
+commands at a **terminal prompt**. Many commands succeed silently (they print nothing and simply
+give you a new prompt). Whenever you feel lost, running `pwd` and `ls` will show you where you are
+and what is around you.
 
 ---
 
 ## Navigation
 
-For a fuller breakdown of the folder structure on the HPC, see the file
-named "HPC_folder_structure.md".
+For a breakdown of where your files live on the DSI cluster, see
+[HPC_folder_structure.md](HPC_folder_structure.md).
 
-### Directories
+### Directory shortcuts
 
-- `~`  - This is a shorthand for your home folder located at `/home/<NETID>`
-- `.`  - The directory `.` is the current directory that you are in.
-- `..` - The directory `..` is the directory directly above the one that you are in. So if you are
-       at the location `/home/my_username`, then `.` is the directory named "my_username" and 
-       `..` is the directory named "home".
+| Symbol | Meaning                                                  |
+| ------ | -------------------------------------------------------- |
+| `~`    | Your home folder (`/home/<YOUR_CNETID>`).                |
+| `.`    | The current directory you are in right now.              |
+| `..`   | The parent directory (one folder up from where you are). |
 
-### The `cd` command
+- A path starting with `/` (like `/net/spaces/mduchin/dnd_shared`) is an **absolute path**: it
+  starts from the top of the filesystem and works from anywhere.
+- A path without a leading `/` (like `practice` or `first-job`) is a **relative path**, meaning it
+  starts from your current directory.
+- If a folder or file name has spaces in it, wrap it in quotes: `cd "my project"`. (In general,
+  it's easier to use underscores `_` or hyphens `-` instead of spaces in cluster filenames.)
 
-`cd` is short for "change directory" and it is used to change from your current directory
-to a new one. Here are some basic usages
+### Useful orientation commands
 
 ```bash
-cd ..                     # move one level up
-cd ~                      # go to your home folder
-cd /full/path/from/root   # jump directly to an absolute path
-cd subdir                 # move into a subdirectory of the current directory
-````
+whoami                    # Print your username (CNetID)
+hostname                  # Print which machine you are on (login node vs compute node)
+pwd                       # Print working directory (full path to your current folder)
+```
+
+### Changing directories (`cd`)
+
+`cd` stands for **change directory**:
+
+```bash
+cd ..                     # Move one folder up
+cd ~                      # Jump back to your home folder
+cd /net/spaces/mduchin/dnd_shared  # Jump directly to an absolute path
+cd practice               # Move into a subfolder named "practice" inside the current folder
+```
+
+### Creating and removing folders (`mkdir`, `rmdir`)
+
+```bash
+mkdir practice            # Create a folder named "practice"
+mkdir -p my_work/run1     # Create nested folders at once (no error if they already exist)
+rmdir practice            # Remove an EMPTY folder (leave it first with cd ..)
+```
 
 ---
 
-## Moving files
+## Listing files (`ls`)
 
-There are three core commands for moving and deleting files and directories:
+```bash
+ls                        # List files and folders in the current directory
+ls -l                     # Long format: permissions, owner, size, last modified date
+ls -a                     # Include hidden files (names starting with a dot, like .ssh or .bashrc)
+ls -lh                    # Long format with human-readable sizes (K, M, G)
+ls -la                    # Combine flags: long format + hidden files
+ls -R                     # Recursive listing (shows contents of subfolders too)
+```
+
+---
+
+## Copying, moving, and deleting files
+
+Many Unix commands take **flags** (letters with a dash, like `-r` or `-i`) to adjust how they
+behave. For both `cp` and `mv`, the **source** comes first and the **destination** comes second.
 
 ### Copy (`cp`)
 
 ```bash
-cp source_file.txt     destination_file.txt # Copy a source file to  the destination
-cp file1.txt file2.txt /path/to/dir/        # Copy a list of files into a directory
-cp -r mydir/ backup/                        # Copy a directory and its contents recursively
+cp source_file.txt destination_file.txt      # Make a copy with a new name
+cp -i source_file.txt destination_file.txt   # Ask before overwriting an existing file
+cp file1.txt file2.txt /path/to/folder/      # Copy multiple files into a folder
+cp -r my_folder/ backup_folder/              # Copy a folder and everything inside it
 ```
 
-Many Unix commands come with some extra flags that you can use to specify particular behaviour.
-The `-r` in the above `cp` command is an example of such a flag. Here are a couple of other
-ones and their meanings for the `cp` command:
+Common `cp` flags:
 
-* `-r` or `-R` — recursive (for directories)
-* `-i` — interactive; prompts before overwrite
-* `-v` — verbose; shows files as they’re copied
+- `-r` or `-R`: recursive (required when copying folders)
+- `-i`: interactive (prompts before overwriting an existing file)
+- `-v`: verbose (prints each file as it is copied)
 
-### Move / Rename (`mv`)
+### Move or rename (`mv`)
 
 ```bash
-mv oldname.txt newname.txt           # This will rename the file
-mv file.txt /some/other/directory/   # This will move file.txt to the given directory
+mv old_name.txt new_name.txt                 # Rename a file
+mv -i old_name.txt new_name.txt              # Rename, asking before overwriting
+mv file.txt /path/to/other_folder/           # Move a file into another folder
 ```
-
 
 ### Remove (`rm`)
 
-```bash
-rm file.txt           # Remove a file
-rm -i file.txt        # Remove but confirm before deleting
-rm -r old_directory/  # Remove a directory and recursively remove inner files
-rm -f file.txt        # Remove with force (no prompts)
-```
-
----
-
-## Listing files
-
-### `ls`
+> **Warning:** Files deleted with `rm` do **not** go to a Recycle Bin or Trash; they are removed
+> immediately. When starting out, use `-i` so the terminal asks you to confirm (`y`/`n`).
 
 ```bash
-ls                     # list files in current directory
-ls -l                  # long format: permissions, owner, size, date
-ls -a                  # include hidden files (those beginning with .)
-ls -lh                 # human-readable sizes
-ls -R                  # recursive directory listing
+rm -i file.txt            # Ask before deleting a file
+rm file.txt               # Delete a file immediately
+rm -r old_folder/         # Delete a folder and everything inside it
+rm -rf old_folder/        # Force-delete a folder with no prompts (use with caution)
 ```
 
 ---
 
 ## Viewing file contents
 
-These are really useful for looking at SLURM log files if you don't want to
-hook in your editor.
-
-* **`cat`** — dump whole file to screen
-* **`head`** — show first lines: `head -n 20 file.txt`
-* **`tail`** — show last lines: `tail -n 20 file.txt`
-* **`tail -f`** — follow additions to a growing log file
-
----
-
-## File permissions & ownership
-
-You will not have to interact with this too much, but if you would like to test some of your
-SLURM script files, you will need to add "execute (-x)" permissions to the file.
-
-### Viewing permissions
+These commands are especially handy for inspecting Slurm job output files (like `slurm-12345.out`)
+without opening an editor:
 
 ```bash
-ls -l
-# e.g. -rwxr-x--- 1 user group  4096 Jun 21 12:34 script.sh
+cat slurm-12345.out        # Print the entire file to the screen
+head -n 20 slurm-12345.out # Print the first 20 lines
+tail -n 20 slurm-12345.out # Print the last 20 lines
+tail -f slurm-12345.out    # Watch new lines appear live as a running job writes output
 ```
 
-* First char: file (`-`), directory (`d`), link (`l`)
-* Next nine: owner (rwx), group (rwx), others (rwx)
-
-### Changing permissions
-
-```bash
-chmod +x script.sh      # Enable execution of the script
-```
+Press **Ctrl + C** to stop `tail -f` (or to cancel a command that is stuck) and return to your
+prompt.
 
 ---
 
-## Other handy commands
+## File permissions and running scripts
 
-* **`pwd`** — print working directory
-* **`whoami`** — show your username
-* **`mkdir newdir`** — create a directory
-* **`rmdir dir`** — remove an empty directory
+When you run `ls -l`, the first column shows file permissions, like:
+
+```text
+-rwxr-x--- 1 jdoe dnd 4096 Dec  4 12:34 script.sh
+```
+
+- The first character tells you the type: `-` = regular file, `d` = directory, `l` = link.
+- The next nine characters show read (`r`), write (`w`), and execute (`x`) permissions in three
+  groups: **owner** (`rwx`), **group** (`r-x`), and **others/anonymous users** (`---`).
+
+To run a Bash script:
+
+- `bash script.sh`: runs the script using Bash (works even without execute permission).
+- `chmod +x script.sh`: adds execute (`x`) permission so you can run the script directly with
+  `./script.sh`.
+- `sbatch script.sh`: submits the script to **Slurm** to run on a compute node (see
+  [Slurm.md](Slurm.md)).
 
 ---
 
-Keep this cheat sheet nearby as you get comfortable with the cluster environment. Happy computing!
+## Quick tip: Tab completion and command history
 
-
+- Press **Tab** while typing a filename or folder path to auto-complete it (press **Tab** twice to
+  see all matching options).
+- Press the **Up arrow** key to cycle through commands you previously ran.
