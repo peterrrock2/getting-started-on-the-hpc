@@ -63,7 +63,7 @@ Host hpc
 Host q001 g010
     ProxyJump hpc-transfer
 
-# Catch-all for any other DSI compute node (type its hostname in VS Code)
+# Catch-all for any other DSI compute node
 Host q??? g??? o??? k??? l??? p??? sn*
     ProxyJump hpc-transfer
     User YOUR_CNETID

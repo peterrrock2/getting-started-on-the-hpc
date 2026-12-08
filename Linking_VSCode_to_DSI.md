@@ -17,6 +17,30 @@ campus, make sure **UChicago cVPN** is connected.
 
 ---
 
+## Before you start: VS Code extensions
+
+VS Code separates extensions into two places when working over SSH: extensions that manage the
+connection install **locally** on your machine whereas language extensions install **on the
+cluster** (inside `~/.vscode-server/extensions/`, so you only need to install them once and they
+stay available across future sessions on any compute node).
+
+| Extension        | Publisher / ID                            | Where it installs              | Why you need it                                                                                                   |
+| ---------------- | ----------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **Remote - SSH** | Microsoft (`ms-vscode-remote.remote-ssh`) | **Local machine** (required)   | Connects VS Code to `q001`, `g010`, and other DSI nodes over SSH. Also installs the **Remote Explorer** sidebar.  |
+| **Python**       | Microsoft (`ms-python.python`)            | **Remote (SSH)** (recommended) | Syntax highlighting, running and debugging `.py` files, and selecting your project's `.venv` interpreter.         |
+| **Pylance**      | Microsoft (`ms-python.vscode-pylance`)    | **Remote (SSH)** (recommended) | Autocomplete, type checking, and jump-to-definition for Python (usually installed automatically with **Python**). |
+| **Ruff**         | Astral (`charliermarsh.ruff`)             | **Remote (SSH)** (recommended) | Fast Python linting and formatting that pairs cleanly with [`uv`](Python_with_uv.md).                             |
+
+To install **Remote - SSH** locally before connecting:
+
+1. Open VS Code on your local machine and click the **Extensions** icon in the left sidebar (or
+   press **Ctrl + Shift + X** on Windows/Linux, **Command + Shift + X** on Mac).
+2. Search for `Remote - SSH` (by **Microsoft**) and click **Install**.
+
+![Install Remote - SSH in VS Code](./images/VSCode_install_remote_ssh.png)
+
+---
+
 ## Step 1: Request a compute node
 
 Keep this terminal window open for your entire session since it holds your Slurm allocation. If
@@ -75,23 +99,37 @@ Because [SSH_shortcuts.md](SSH_shortcuts.md) configures `ProxyJump hpc-transfer`
 automatically.
 
 1. Keep your terminal window from Step 1 running so your Slurm allocation stays active.
-2. In VS Code on your local machine, install Microsoft's **Remote - SSH** extension (from the
-   Extensions sidebar).
-3. Open the Command Palette (**Ctrl + Shift + P** on Windows/Linux, **Command + Shift + P** on
-   Mac, or press **F1**).
-4. Type and select **Remote-SSH: Connect to Host…**, then choose **`q001`** or **`g010`** to match
-   the `hostname` printed in Step 1. If Slurm assigned a different node (for example, `g003`),
-   type that hostname directly and press **Enter**; the wildcard `ProxyJump` block handles it
-   automatically.
-5. On your first connection to a node, VS Code may prompt you to confirm the platform (**Linux**)
-   and trust the node's host key.
-6. Once connected, choose **File → Open Folder…** and paste the full path from `pwd` in Step 1
-   (for example, `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/work`).
+2. In VS Code on your local machine, click the **Remote Explorer** icon in the left sidebar. Under
+   **SSH**, you should see **`q001`** and **`g010`**. Hover over the node matching the `hostname`
+   from Step 1 and click the arrow icon (**Connect in Current Window** or **Connect in New
+   Window**).
 
-Any file you edit and save in that VS Code window is saved directly on the cluster. You can also
-open VS Code's integrated terminal (**Ctrl + \`**) to run `uv run python ...` directly on the
-compute node (and select your project's `.venv` under **Python: Select Interpreter** so VS Code
-uses the same environment). See
+   ![Select q001 or g010 in Remote Explorer](./images/VSCode_remote_explorer.png)
+
+   _(If Slurm assigned a different node such as `g003`, open the Command Palette with **Ctrl +
+   Shift + P** / **Command + Shift + P** / **F1**, choose **Remote-SSH: Connect to Host…**, type
+   that hostname, and press **Enter**; the wildcard `ProxyJump` block handles it automatically.)_
+
+3. On your first connection to a node, VS Code may prompt you to confirm the platform (**Linux**)
+   and trust the node's host key.
+4. Once connected, check the bottom-left corner of VS Code: it should show **`SSH: q001`** (or
+   your assigned node name). Choose **File → Open Folder…** and paste the full path from `pwd` in
+   Step 1 (for example, `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/work`).
+
+   ![Connected VS Code window with cluster folder open](./images/VSCode_connected_folder.png)
+
+5. **First time only (install remote Python extensions):** While connected to the compute node,
+   open the **Extensions** sidebar (**Ctrl + Shift + X** / **Command + Shift + X**), search for
+   **Python** (Microsoft) and **Ruff** (Astral), and click **Install** (if you already have the
+   extension installed locally, the button will say **Install in SSH: q001** instead). **Pylance**
+   installs automatically alongside **Python**.
+
+   ![Install Python and Ruff extensions on the remote node](./images/VSCode_remote_extensions.png)
+
+Any file you edit and save in that VS Code window is saved directly on the cluster. You can open
+VS Code's integrated terminal (**Ctrl + \`**) to run `uv run python ...` directly on the compute
+node, and use the Command Palette (**Python: Select Interpreter**) to point VS Code at your
+project's `.venv` interpreter. See
 [VS Code Remote-SSH docs](https://code.visualstudio.com/docs/remote/ssh) for more tips.
 
 ---

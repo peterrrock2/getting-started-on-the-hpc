@@ -2,7 +2,7 @@
 
 Use **Miniforge** to set up a single global `base` Conda environment in your home folder for
 general command-line tools and non-Python libraries you want available everywhere on the cluster.
-Miniforge provides the standard `conda` command preconfigured exclusively for the open-source
+Miniforge provides both `conda` and `mamba` preconfigured exclusively for the open-source
 `conda-forge` channel, which avoids Anaconda's Terms of Service prompts and cross-channel package
 conflicts. For Python packages, use [`uv`](Python_with_uv.md) so each Python project keeps its own
 isolated environment.
@@ -83,16 +83,22 @@ Whenever you need a Conda-packaged tool or non-Python library available across y
 install it into `base` from an interactive compute node (not a login node):
 
 ```bash
-conda install <package_name>
+mamba install <package_name>
 ```
 
-Because Miniforge already defaults strictly to `conda-forge`, you do not need to pass
-`-c conda-forge` on each install.
+`mamba` is included with Miniforge and accepts the same subcommands as `conda` (`conda install`
+works too), but its native C++ extractor unpacks large packages with thousands of files noticeably
+faster on DSI's network home directory. Because Miniforge already defaults strictly to
+`conda-forge`, you do not need to pass `-c conda-forge` on each install.
+
+If an interrupted install ever triggers a `CondaVerificationError` about a corrupted package in
+`~/miniforge3/pkgs/`, clear the cached files with `conda clean --all -y` and rerun
+`mamba install`.
 
 Keep Python project dependencies out of `base` and manage them per project with
 [`uv`](Python_with_uv.md) instead so projects cannot break each other's Python versions or
 libraries. _(If two non-Python tools ever conflict in `base`, you can still isolate one in a named
-environment with `conda create -n <env_name> <package_name>`.)_
+environment with `mamba create -n <env_name> <package_name>`.)_
 
 When you are finished installing, type `exit` to release the compute node and return to the login
 node.
