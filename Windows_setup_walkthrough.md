@@ -39,10 +39,52 @@ follow [SSH on Windows](SSH_on_Windows.md) to:
    ssh-add "$HOME\.ssh\id_ed25519"
    ```
 
-3. Print and copy your public key (`Get-Content "$HOME\.ssh\id_ed25519.pub"`), sign in once with
-   `ssh YOUR_CNETID@login.ds.uchicago.edu`, append it to `~/.ssh/authorized_keys` with
-   `chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys`, and `exit`.
-4. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, `q001`, `g010`, and the compute-node wildcard
+3. Copy your **public** key to your Windows clipboard (or run
+   `Get-Content "$HOME\.ssh\id_ed25519.pub"` and highlight/copy the entire line starting with
+   `ssh-ed25519`):
+
+   ```powershell
+   Get-Content "$HOME\.ssh\id_ed25519.pub" | Set-Clipboard
+   ```
+
+4. Sign in to the cluster once with your CNet password, replacing `YOUR_CNETID` with your CNetID
+   (type `yes` if asked to trust the server's fingerprint):
+
+   ```powershell
+   ssh YOUR_CNETID@login.ds.uchicago.edu
+   ```
+
+   _(If you get `No route to host` even though you are on campus or connected to cVPN, DSI's
+   `login.ds.uchicago.edu` load balancer may be temporarily down; replace `login.ds.uchicago.edu`
+   with `fe01.ds.uchicago.edu`, or `fe02`/`fe03`.)_
+
+5. On the DSI login node, create `~/.ssh` (if it does not exist yet), set its permissions, and open
+   `authorized_keys` in `nano` (the `-w` flag prevents `nano` from splitting your pasted key across
+   two lines):
+
+   ```bash
+   mkdir -p ~/.ssh
+   chmod 700 ~/.ssh
+   nano -w ~/.ssh/authorized_keys
+   ```
+
+   Inside `nano`:
+
+   - If the file already has lines in it, use the arrow keys to move to a new blank line at the
+     bottom so you do not overwrite any existing keys.
+   - Right-click in the PowerShell window (or press **Ctrl + Shift + V**) to paste your public key
+     onto a **single unbroken line**.
+   - Save and exit `nano`: press **Ctrl + O**, press **Enter** to confirm the filename, then press
+     **Ctrl + X** to close `nano`.
+
+   Lock down the file permissions and sign out back to PowerShell:
+
+   ```bash
+   chmod 600 ~/.ssh/authorized_keys
+   exit
+   ```
+
+6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, `q001`, `g010`, and the compute-node wildcard
    block) in `$HOME\.ssh\config` by following [Save the lab's SSH shortcuts](SSH_shortcuts.md). You
    can create and open the file in Notepad from PowerShell:
 
@@ -51,6 +93,11 @@ follow [SSH on Windows](SSH_on_Windows.md) to:
    notepad "$HOME\.ssh\config"
    ```
 
+   _(If the `login.ds.uchicago.edu` load balancer is down, temporarily change `HostName
+   login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under `Host hpc hpc-transfer` so
+   `ssh hpc`, `scp`, and VS Code Remote-SSH all work until it recovers; see
+   [Troubleshooting](Troubleshooting.md).)_
+
 **Checkpoint:** In PowerShell on your local machine, run:
 
 ```powershell
@@ -58,39 +105,80 @@ ssh hpc
 ```
 
 You should sign in without being asked for your CNet password, and running `pwd` should print
-`/net/spaces/mduchin/dnd_shared`.
+`/net/spaces/mduchin/dnd_shared`. _(If `ssh hpc` returns `No route to host` because the load
+balancer is down, run `ssh hpc-fe01` instead, or `hpc-fe02`/`hpc-fe03`.)_
 
 ---
 
 ## 2. Install `uv` and Miniforge (`mamba`)
 
-Stay signed in to the login node (`ssh hpc`) and install both tools into your cluster home
-directory:
+You will use **`uv`** for isolated per-project Python environments and **Miniforge** (`mamba`)
+for a global `base` Conda environment holding general CLI and non-Python tools. Both live in your
+cluster home directory (`~`) so they stay available on every login and compute node.
 
-1. **Install `uv` for per-project Python environments:** Follow
-   [Managing Python environments with `uv`](Python_with_uv.md) to install `uv` into `~/.local/bin`,
-   add `export UV_LINK_MODE=copy` to `~/.bashrc`, and install a default Python version
-   (`uv python install 3.12`).
-2. **Install Miniforge for global CLI and non-Python tools:** Follow
-   [Installing Miniforge](Miniforge.md) to install Miniforge into `~/miniforge3` so you have a
-   global `base` Conda environment managed with `mamba install`.
+Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps below:
 
-Disconnect and reconnect so your updated `~/.bashrc` loads cleanly:
+1. **Start a short compute-node session:** Because installing tools, Python versions, and Conda
+   packages can exceed login-node CPU and memory limits, grab a compute node on `DDRI` before
+   installing anything:
 
-```bash
-exit
-```
+   ```bash
+   srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=01:00:00 bash -l
+   ```
 
-Then run `ssh hpc` again from PowerShell.
+   Wait until the prompt switches from `fe01`/`fe02`/`fe03` to a compute node (such as `q001` or
+   `g010`).
 
-**Checkpoint:** On the login node, verify both tools are ready:
+2. **Install `uv` and Python 3.12** from your home directory (see
+   [Managing Python environments with `uv`](Python_with_uv.md) for creating projects and using `uv`
+   inside Slurm batch jobs):
+
+   ```bash
+   cd ~
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   echo 'export UV_LINK_MODE=copy' >> ~/.bashrc
+   source ~/.bashrc
+   uv python install 3.12
+   ```
+
+   Setting `UV_LINK_MODE=copy` tells `uv` to copy packages cleanly from your home directory onto
+   `/net/spaces` without hardlink warnings.
+
+3. **Download, install, and initialize Miniforge** in `~/miniforge3` (see
+   [Installing Miniforge](Miniforge.md) for adding tools with `mamba install` and keeping within
+   your 50 GB home quota):
+
+   ```bash
+   cd ~
+   curl -fLO https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+   bash Miniforge3-Linux-x86_64.sh -b -p "$HOME/miniforge3"
+   rm Miniforge3-Linux-x86_64.sh
+   "$HOME/miniforge3/bin/conda" init bash
+   ```
+
+   `-b` installs without interactive prompts, and `-p "$HOME/miniforge3"` places Miniforge in your
+   home directory.
+
+4. **Exit the compute node and reconnect** so your updated `~/.bashrc` loads cleanly on a fresh
+   login:
+
+   ```bash
+   exit   # leave the compute node
+   exit   # disconnect from the login node
+   ```
+
+   Then run `ssh hpc` (or `ssh hpc-fe01`) again from PowerShell.
+
+**Checkpoint:** On the login node, verify both tools and Python are ready:
 
 ```bash
 uv --version
+uv python list --only-installed
 mamba --version
 ```
 
-Both commands should print version numbers, and your prompt should show `(base)`.
+Both `uv` and `mamba` should print version numbers, `uv python list --only-installed` should show
+Python 3.12, and your prompt should show `(base)`.
 
 ---
 

@@ -26,9 +26,19 @@ for cluster-level background.
 
 ## 1. Install `uv` in your home folder
 
-Sign in with `ssh hpc`, then run the official installer:
+Because installing tools and Python versions can exceed login-node limits, start a short
+interactive session on a `DDRI` compute node first. Sign in with `ssh hpc` (or `ssh hpc-fe01`),
+then request a compute node:
 
 ```bash
+srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=01:00:00 bash -l
+```
+
+Wait until a compute-node prompt appears (such as `q001` or `g010`), move into your home folder,
+and run the official installer:
+
+```bash
+cd ~
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
