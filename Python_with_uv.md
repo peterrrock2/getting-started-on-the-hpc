@@ -134,7 +134,7 @@ uv run python ex4_cli_example.py --arg1="Hello" --arg2="World"
 ```
 
 You can see this pattern in
-[ex4_example_python_run_script_with_arguments.sh](https://github.com/peterrrock2/getting-started-in-ssh/blob/main/Slurm_examples/ex4_example_python_run_script_with_arguments.sh).
+[ex4_example_python_run_script_with_arguments.sh](https://github.com/peterrrock2/getting-started-on-the-hpc/blob/main/Slurm_examples/ex4_example_python_run_script_with_arguments.sh).
 
 ---
 

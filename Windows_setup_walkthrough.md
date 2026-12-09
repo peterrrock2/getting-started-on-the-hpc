@@ -112,7 +112,7 @@ home directory (see [HPC folder structure and quotas](HPC_folder_structure.md)).
    you can upload the folder in one command via `hpc-transfer`:
 
    ```powershell
-   scp -r "$HOME\Downloads\getting-started-in-ssh-main\Slurm_examples" "hpc-transfer:/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/"
+   scp -r "$HOME\Downloads\getting-started-on-the-hpc-main\Slurm_examples" "hpc-transfer:/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/"
    ```
 
    _(Alternatively, use FileZilla as shown in

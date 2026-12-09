@@ -80,7 +80,7 @@ _pygments_harbor_blush.HarborBlushDarkStyle.background_color = _mix_60_40(
 html_theme_options = {
     "light_css_variables": _LIGHT_VARS,
     "dark_css_variables": _DARK_VARS,
-    "source_repository": "https://github.com/peterrrock2/getting-started-in-ssh/",
+    "source_repository": "https://github.com/peterrrock2/getting-started-on-the-hpc/",
     "source_branch": "main",
     "source_directory": "",
 }

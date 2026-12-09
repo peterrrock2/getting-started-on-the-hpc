@@ -106,7 +106,7 @@ home directory (see [HPC folder structure and quotas](HPC_folder_structure.md)).
    folder in one command via `hpc-transfer`:
 
    ```bash
-   rsync -avzP ~/Downloads/getting-started-in-ssh-main/Slurm_examples/ \
+   rsync -avzP ~/Downloads/getting-started-on-the-hpc-main/Slurm_examples/ \
      "hpc-transfer:/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples/"
    ```
 
