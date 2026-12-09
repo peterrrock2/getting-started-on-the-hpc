@@ -135,8 +135,8 @@ Inspect the `#SBATCH` lines and commands in `ex1_simple_slurm.sh`, then submit i
 sbatch ex1_simple_slurm.sh
 ```
 
-Slurm prints a job ID (for example, `Submitted batch job 12345`). Because the script uses `%j` in
-its output and error filenames, each run gets its own files: `ex1-12345.out` and `ex1-12345.err`.
+Slurm prints a job ID (for example, `Submitted batch job 12345`). The script uses `%j` in its
+output and error filenames, so each run gets its own files: `ex1-12345.out` and `ex1-12345.err`.
 
 Once `sacct -j 12345` shows `COMPLETED`, read both files (substituting your job ID):
 
@@ -211,8 +211,8 @@ this is to turn your Python script into a command-line interface (CLI) using Pyt
 
 ### Prerequisite: `uv`
 
-Make sure you have installed [`uv` in your home folder](../Python_with_uv.md). Because `argparse`
-is part of Python's standard library, this example needs no extra packages.
+Make sure you have installed [`uv` in your home folder](../Python_with_uv.md). No extra packages
+are needed since `argparse` is part of Python's standard library.
 
 You can test the Python script quickly by itself (or inside an interactive session):
 

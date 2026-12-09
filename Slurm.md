@@ -68,7 +68,7 @@ squeue -u "$USER"
 ```
 
 In the `ST` (state) column, `PD` means **pending** (waiting in line) and `R` means **running**.
-Because `hostname` finishes in a second, the job may already be gone from `squeue`. Check its
+The job may already be gone from `squeue` since `hostname` finishes in a second. Check its
 completion history with `sacct` (replacing `12345` with your job ID):
 
 ```bash
@@ -93,8 +93,8 @@ different machines. You can now try
 
 Every job on the DSI cluster runs on a **partition** (a pool of machines):
 
-- **`--partition=DDRI` (lab partition):** Because the lab owns the `DDRI` node, DSI's QoS tiers do
-  not apply to lab jobs here; omit `--qos` when submitting to `DDRI`.
+- **`--partition=DDRI` (lab partition):** The lab owns the `DDRI` node, so DSI's QoS tiers do not
+  apply to lab jobs here; omit `--qos` when submitting to `DDRI`.
 - **`--partition=general` (shared cluster queue):** When submitting to the shared `general`
   partition, DSI uses three **QoS tiers** to control priority, preemption, and limits:
 

@@ -94,32 +94,40 @@ can run `uv run python ...` directly from your project folder here.
 ## Step 2: Connect VS Code (Remote-SSH) to your compute node
 
 This setup lets you open, edit, and run files directly on your allocated compute node from VS Code
-on your local machine without manually uploading files or opening a second tunnel terminal.
-Because [SSH_shortcuts.md](SSH_shortcuts.md) configures `ProxyJump hpc-transfer` for `q001`,
-`g010`, and other DSI compute nodes, VS Code routes the connection through `login.ds.uchicago.edu`
-automatically.
+on your local machine without manually uploading files or opening a second tunnel terminal. VS Code
+routes the connection through `login.ds.uchicago.edu` (or directly through `fe01`..`fe03` with the
+`-fe0?` suffix on Mac/Linux) automatically using the wildcard compute-node blocks in
+[SSH_shortcuts.md](SSH_shortcuts.md).
 
 1. Keep your terminal window from Step 1 running so your Slurm allocation stays active.
-2. In VS Code on your local machine, click the **Remote Explorer** icon in the left sidebar. Under
-   **SSH**, you should see **`q001`** and **`g010`**. Hover over the node matching the `hostname`
-   from Step 1 and click the arrow icon (**Connect in Current Window** or **Connect in New
-   Window**).
+2. In VS Code on your local machine, click the **`><`** (**Open a Remote Window**) button in the
+   very **bottom-left corner** of the window (or press **Ctrl + Shift + P** / **Command + Shift +
+   P**) and choose **Connect to Host…** (or **Remote-SSH: Connect to Host…**).
 
-   ![Select q001 or g010 in Remote Explorer](./images/VSCode_remote_explorer.png)
+   ![Click >< in the bottom-left corner and choose Connect to Host...](./images/VSCode_open_remote_window.png)
 
-   _(If Slurm assigned a different node such as `g003`, open the Command Palette with **Ctrl +
-   Shift + P** / **Command + Shift + P** / **F1**, choose **Remote-SSH: Connect to Host…**, type
-   that hostname, and press **Enter**; the wildcard `ProxyJump` block handles it automatically.)_
+3. Type the exact `hostname` from Step 1 (for example, `q001`, `g010`, or `g002`) and press
+   **Enter**.
 
-3. On your first connection to a node, VS Code may prompt you to confirm the platform (**Linux**)
-   and trust the node's host key.
-4. Once connected, check the bottom-left corner of VS Code: it should show **`SSH: q001`** (or
+   - If the `login.ds.uchicago.edu` load balancer is offline on Mac/Linux, append the same login
+     node you signed in with: `<NODE>-fe0?` (for example, `g002-fe01` if you ran `ssh hpc-fe01`,
+     or `q001-fe02` if you ran `ssh hpc-fe02`).
+   - Wildcard host patterns do not appear automatically in the **Remote Explorer** sidebar list;
+     that is normal, and typing the node name in **Connect to Host…** still matches them.
+
+   ![Type your assigned compute node name in Connect to Host...](./images/VSCode_connect_to_host.png)
+
+4. Watch the prompt bar at the top of VS Code as it connects: you will be asked to **enter your
+   SSH key passphrase (or CNet password)**, and on your first connection to a node you may also
+   need to **confirm the platform (`Linux`)** and **click Continue or type `yes` to add the node's
+   SSH fingerprint**.
+5. Once connected, check the bottom-left corner of VS Code: it should show **`SSH: q001`** (or
    your assigned node name). Choose **File → Open Folder…** and paste the full path from `pwd` in
    Step 1 (for example, `/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/work`).
 
    ![Connected VS Code window with cluster folder open](./images/VSCode_connected_folder.png)
 
-5. **First time only (install remote Python extensions):** While connected to the compute node,
+6. **First time only (install remote Python extensions):** While connected to the compute node,
    open the **Extensions** sidebar (**Ctrl + Shift + X** / **Command + Shift + X**), search for
    **Python** (Microsoft) and **Ruff** (Astral), and click **Install** (if you already have the
    extension installed locally, the button will say **Install in SSH: q001** instead). **Pylance**

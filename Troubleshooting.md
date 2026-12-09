@@ -29,16 +29,19 @@ This usually has one of two causes:
    ssh hpc-fe01        # or hpc-fe02 / hpc-fe03
    ```
 
-   For `sftp` or `rsync` during a load-balancer outage, use `hpc-fe01-transfer` instead of
-   `hpc-transfer`. If you also need VS Code Remote-SSH (`q001` / `g010`), temporarily change
-   `HostName login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under
-   `Host hpc hpc-transfer` in `~/.ssh/config` and switch it back once the load balancer recovers.
+   For `sftp` or `rsync` during a load-balancer outage, use `hpc-transfer-fe01` (or `fe02`/`fe03`)
+   instead of `hpc-transfer`. For VS Code Remote-SSH on Mac/Linux, connect to `<NODE>-fe0?`
+   matching the login node you signed in with (for example, `g002-fe01` if you used `ssh hpc-fe01`,
+   or `q001-fe02` if you used `ssh hpc-fe02`) via **`><` → Connect to Host…**; on Windows,
+   temporarily change `HostName login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under
+   `Host hpc hpc-transfer` in `$HOME\.ssh\config` and switch it back once the load balancer
+   recovers.
 
 ### `Cannot execute command-line and remote command.` (when running `sftp` or `rsync`)
 
-You used `hpc` (or `hpc-fe01`) instead of `hpc-transfer` (or `hpc-fe01-transfer`). Because `hpc`
-sets `RemoteCommand` to `cd` into the shared lab directory, OpenSSH refuses to run `sftp` or
-`rsync` through it. Re-run the command with `hpc-transfer`:
+You used `hpc` (or `hpc-fe01`) instead of `hpc-transfer` (or `hpc-transfer-fe01`). OpenSSH refuses
+to run `sftp` or `rsync` through `hpc` since it sets `RemoteCommand` to `cd` into the shared lab
+directory. Re-run the command with `hpc-transfer`:
 
 ```bash
 sftp hpc-transfer
@@ -91,10 +94,12 @@ infocmp -x xterm-ghostty | ssh hpc-transfer -- tic -x -
 
 1. Check that **UChicago cVPN** is connected (if off campus).
 2. Check whether `login.ds.uchicago.edu` is offline (see the `No route to host` section above). If
-   it is, temporarily change `HostName login.ds.uchicago.edu` under `Host hpc hpc-transfer` in
-   `~/.ssh/config` to `fe01.ds.uchicago.edu`.
-3. Confirm that your `~/.ssh/config` contains `ProxyJump hpc-transfer` for `q001`/`g010` (and the
-   compute-node wildcard block) from [SSH_shortcuts.md](SSH_shortcuts.md).
+   it is, connect to `<NODE>-fe0?` on Mac/Linux matching the login node you signed in with (for
+   example, `g002-fe01` if you used `ssh hpc-fe01`), or temporarily change
+   `HostName login.ds.uchicago.edu` under `Host hpc hpc-transfer` in `~/.ssh/config` to
+   `fe01.ds.uchicago.edu`.
+3. Confirm that your `~/.ssh/config` contains the compute-node wildcard blocks from
+   [SSH_shortcuts.md](SSH_shortcuts.md).
 
 ### VS Code connects briefly and disconnects, or says `Permission denied` on `q001` / `g010`
 

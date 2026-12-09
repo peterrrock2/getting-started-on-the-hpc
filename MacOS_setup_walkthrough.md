@@ -91,14 +91,10 @@ then follow [SSH on Mac or Linux](SSH_on_Mac_and_Linux.md) to:
    exit
    ```
 
-6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, `q001`, `g010`, and the compute-node wildcard
-   block) in `~/.ssh/config` on your Mac by following
+6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, fallback login nodes, and the compute-node
+   wildcards) in `~/.ssh/config` on your Mac by following
    [Save the lab's SSH shortcuts](SSH_shortcuts.md). You can edit `~/.ssh/config` with `nano
-~/.ssh/config` or open it in TextEdit with `touch ~/.ssh/config && open -e ~/.ssh/config`.
-   _(If the `login.ds.uchicago.edu` load balancer is down, temporarily change `HostName
-login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under `Host hpc hpc-transfer` so
-   `ssh hpc`, `rsync`, and VS Code Remote-SSH all work until it recovers; see
-   [Troubleshooting](Troubleshooting.md).)_
+   ~/.ssh/config` or open it in TextEdit with `touch ~/.ssh/config && open -e ~/.ssh/config`.
 
 **Checkpoint:** In your Mac Terminal, run:
 
@@ -120,9 +116,8 @@ cluster home directory (`~`) so they stay available on every login and compute n
 
 Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps below:
 
-1. **Start a short compute-node session:** Because installing tools, Python versions, and Conda
-   packages can exceed login-node CPU and memory limits, grab a compute node on `DDRI` before
-   installing anything:
+1. **Start a short compute-node session:** Grab a compute node on `DDRI` before installing anything
+   so tool, Python, and Conda installs do not exceed login-node CPU and memory limits:
 
    ```bash
    srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=01:00:00 bash -l
@@ -244,18 +239,25 @@ extension reference and troubleshooting tips.)_
    echo "$SLURM_JOB_ID"
    ```
 
-3. In VS Code on your Mac, click the **Remote Explorer** icon in the left sidebar. Under **SSH**,
-   you should see **`q001`** and **`g010`**. Hover over the node matching `hostname` and click the
-   arrow icon (**Connect in Current Window** or **Connect in New Window**).
+3. In VS Code on your Mac, click the **`><`** (**Open a Remote Window**) button in the very
+   **bottom-left corner** (or press **Command + Shift + P**) and choose **Connect to Host…**.
 
-   ![Select q001 or g010 in Remote Explorer](./images/VSCode_remote_explorer.png)
+   ![Click >< in the bottom-left corner and choose Connect to Host...](./images/VSCode_open_remote_window.png)
 
-   _(If Slurm assigned a different node, press **Command + Shift + P**, choose **Remote-SSH:
-   Connect to Host…**, and type that node name.)_
+4. Type the exact `hostname` from step 2 (for example, `q001`, `g010`, or `g002`) and press
+   **Return**. _(If the `login.ds.uchicago.edu` load balancer is offline, append the same login
+   node you signed in with: `<NODE>-fe0?`, such as `g002-fe01` if you used `ssh hpc-fe01` or
+   `g002-fe02` if you used `ssh hpc-fe02`. Wildcard host patterns do not show up automatically in
+   the **Remote Explorer** sidebar, so **Connect to Host…** is the fastest way to reach any
+   assigned node.)_
 
-4. On your first connection to a node, confirm **Linux** if prompted and trust the node's host
-   key. Once connected, check that the bottom-left corner shows **`SSH: q001`** (or your assigned
-   node), then choose **File → Open Folder…** and paste:
+   ![Type your assigned compute node name in Connect to Host...](./images/VSCode_connect_to_host.png)
+
+5. Watch the prompt bar at the top of VS Code as it connects: enter your **SSH key passphrase (or
+   CNet password)** if prompted, and on your first connection to a node, confirm **Linux** and
+   click **Continue** or type **`yes`** to add the node's SSH fingerprint. Once connected, check
+   that the bottom-left corner shows **`SSH: q001`** (or your assigned node), then choose
+   **File → Open Folder…** and paste:
 
    ```text
    /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples
@@ -263,7 +265,7 @@ extension reference and troubleshooting tips.)_
 
    ![Connected VS Code window with cluster folder open](./images/VSCode_connected_folder.png)
 
-5. **First time only (install remote Python extensions):** Open the **Extensions** sidebar
+6. **First time only (install remote Python extensions):** Open the **Extensions** sidebar
    (**Command + Shift + X**) in that remote VS Code window, search for **Python** (Microsoft) and
    **Ruff** (Astral), and click **Install** (or **Install in SSH: q001** if already installed
    locally). **Pylance** installs automatically alongside **Python**.

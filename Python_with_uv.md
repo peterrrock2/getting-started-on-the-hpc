@@ -26,8 +26,8 @@ for cluster-level background.
 
 ## 1. Install `uv` in your home folder
 
-Because installing tools and Python versions can exceed login-node limits, start a short
-interactive session on a `DDRI` compute node first. Sign in with `ssh hpc` (or `ssh hpc-fe01`),
+Start a short interactive session on a `DDRI` compute node before installing tools or Python
+versions so you stay under DSI's login-node limits. Sign in with `ssh hpc` (or `ssh hpc-fe01`),
 then request a compute node:
 
 ```bash
@@ -75,8 +75,8 @@ different Python version, `uv` downloads and manages it automatically.
 
 ## 3. Start a project and manage packages
 
-Because installing large scientific packages (such as PyTorch, NumPy, or GeoPandas) can exceed
-DSI's login-node CPU and memory limits, do package installs inside a short interactive compute
+Installing large scientific packages (such as PyTorch, NumPy, or GeoPandas) can exceed DSI's
+login-node CPU and memory limits, so run package installs inside a short interactive compute
 session rather than on a login node:
 
 ```bash
@@ -150,7 +150,7 @@ You can see this pattern in
 
 ## 5. Keeping within your 50 GB home quota
 
-Because your home directory has a strict 50 GB limit:
+Your home directory has a strict 50 GB limit, so keep these habits in mind:
 
 - Keep datasets, simulation outputs, and project folders in `/net/spaces/mduchin/dnd_shared`,
   **not** in `~`.

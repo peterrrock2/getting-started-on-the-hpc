@@ -25,8 +25,8 @@ for cluster-level background.
 
 ## 1. Start a short interactive session on a compute node
 
-Because installing packages can exceed DSI's login-node CPU and memory limits, run the
-installation on a compute node instead of the login node.
+Run the installation on a compute node instead of the login node so package unpacking does not
+exceed DSI's login-node CPU and memory limits.
 
 From your local machine, sign in with `ssh hpc` (or `ssh hpc-fe01`), then request a short
 interactive session on the `DDRI` partition:
@@ -88,8 +88,8 @@ mamba install <package_name>
 
 `mamba` is included with Miniforge and accepts the same subcommands as `conda` (`conda install`
 works too), but its native C++ extractor unpacks large packages with thousands of files noticeably
-faster on DSI's network home directory. Because Miniforge already defaults strictly to
-`conda-forge`, you do not need to pass `-c conda-forge` on each install.
+faster on DSI's network home directory. Miniforge also defaults strictly to `conda-forge`, so you
+do not need to pass `-c conda-forge` on each install.
 
 If an interrupted install ever triggers a `CondaVerificationError` about a corrupted package in
 `~/miniforge3/pkgs/`, clear the cached files with `conda clean --all -y` and rerun
@@ -107,15 +107,15 @@ node.
 
 ## Using your `base` environment in Slurm batch scripts
 
-Because `conda init bash` activates `(base)` by default when you log in, and `sbatch` exports your
-current shell environment to the compute node, any tools installed in `base` are automatically
-available in your Slurm batch jobs with no extra activation lines needed.
+Tools installed in `base` are automatically available in your Slurm batch jobs with no extra
+activation lines needed: `conda init bash` activates `(base)` by default when you log in, and
+`sbatch` exports your current shell environment to the compute node.
 
 ---
 
 ## Keeping within your 50 GB home quota
 
-Because your home directory has a strict 50 GB limit:
+Your home directory has a strict 50 GB limit, so keep these habits in mind:
 
 - Keep datasets, simulation outputs, and project folders in `/net/spaces/mduchin/dnd_shared`,
   **not** in `~`.
