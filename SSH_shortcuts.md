@@ -109,7 +109,7 @@ Save and close the file:
 In a **local** Terminal or PowerShell window, run:
 
 ```bash
-ssh hpc
+ssh hpc   # or ssh hpc-fe01 if the load balancer is offline
 ```
 
 Once you are signed in, verify where you are:

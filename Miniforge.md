@@ -28,8 +28,8 @@ for cluster-level background.
 Because installing packages can exceed DSI's login-node CPU and memory limits, run the
 installation on a compute node instead of the login node.
 
-From your local machine, sign in with `ssh hpc`, then request a short interactive session on the
-`DDRI` partition:
+From your local machine, sign in with `ssh hpc` (or `ssh hpc-fe01`), then request a short
+interactive session on the `DDRI` partition:
 
 ```bash
 srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=01:00:00 bash -l

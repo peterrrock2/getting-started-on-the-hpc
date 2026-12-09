@@ -25,13 +25,24 @@ to the dedicated guides whenever you want extra details.
 
 ## 1. Set up SSH keys and lab shortcuts on Windows
 
-Open **PowerShell** (press the **Windows** key, search for `PowerShell`, and press **Enter**), then
-follow [SSH on Windows](SSH_on_Windows.md) to:
+Open **PowerShell** (press the **Windows** key, search for `PowerShell`, and press **Enter**),
+then follow [SSH on Windows](SSH_on_Windows.md) to:
 
-1. Verify OpenSSH is available (`ssh -V`). If you already have an `ed25519` SSH key pair
-   (`$HOME\.ssh\id_ed25519` and `$HOME\.ssh\id_ed25519.pub`, for example from GitHub or another
-   server), reuse that key and skip to step 2. Otherwise, generate a new one
-   (`ssh-keygen -t ed25519 -C "your_cnetid@uchicago.edu"`).
+1. Verify OpenSSH is available and check whether you already have an `ed25519` SSH key pair:
+
+   ```powershell
+   ssh -V
+   Get-ChildItem "$HOME\.ssh\id_ed25519", "$HOME\.ssh\id_ed25519.pub"
+   ```
+
+   If **both files** appear (for example, from GitHub or another server), reuse that key and skip
+   to step 2. If PowerShell says both paths do not exist, generate a new one (press **Enter** for
+   the default file location and enter a passphrase):
+
+   ```powershell
+   ssh-keygen -t ed25519 -C "your_cnetid@uchicago.edu"
+   ```
+
 2. Enable the Windows SSH agent (optional, requires an Administrator PowerShell window once) and
    add your key from a regular PowerShell window so Windows remembers your passphrase:
 
@@ -58,9 +69,9 @@ follow [SSH on Windows](SSH_on_Windows.md) to:
    `login.ds.uchicago.edu` load balancer may be temporarily down; replace `login.ds.uchicago.edu`
    with `fe01.ds.uchicago.edu`, or `fe02`/`fe03`.)_
 
-5. On the DSI login node, create `~/.ssh` (if it does not exist yet), set its permissions, and open
-   `authorized_keys` in `nano` (the `-w` flag prevents `nano` from splitting your pasted key across
-   two lines):
+5. On the DSI login node, create `~/.ssh` (if it does not exist yet), set its permissions, and
+   open `authorized_keys` in `nano` (the `-w` flag prevents `nano` from splitting your pasted key
+   across two lines):
 
    ```bash
    mkdir -p ~/.ssh
@@ -84,9 +95,10 @@ follow [SSH on Windows](SSH_on_Windows.md) to:
    exit
    ```
 
-6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, `q001`, `g010`, and the compute-node wildcard
-   block) in `$HOME\.ssh\config` by following [Save the lab's SSH shortcuts](SSH_shortcuts.md). You
-   can create and open the file in Notepad from PowerShell:
+6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, `q001`, `g010`, and the compute-node
+   wildcard block) in `$HOME\.ssh\config` by following
+   [Save the lab's SSH shortcuts](SSH_shortcuts.md). You can create and open the file in Notepad
+   from PowerShell:
 
    ```powershell
    if (!(Test-Path "$HOME\.ssh\config")) { New-Item "$HOME\.ssh\config" -ItemType File -Force }
@@ -94,7 +106,7 @@ follow [SSH on Windows](SSH_on_Windows.md) to:
    ```
 
    _(If the `login.ds.uchicago.edu` load balancer is down, temporarily change `HostName
-   login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under `Host hpc hpc-transfer` so
+login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under `Host hpc hpc-transfer` so
    `ssh hpc`, `scp`, and VS Code Remote-SSH all work until it recovers; see
    [Troubleshooting](Troubleshooting.md).)_
 
@@ -112,8 +124,8 @@ balancer is down, run `ssh hpc-fe01` instead, or `hpc-fe02`/`hpc-fe03`.)_
 
 ## 2. Install `uv` and Miniforge (`mamba`)
 
-You will use **`uv`** for isolated per-project Python environments and **Miniforge** (`mamba`)
-for a global `base` Conda environment holding general CLI and non-Python tools. Both live in your
+You will use **`uv`** for isolated per-project Python environments and **Miniforge** (`mamba`) for
+a global `base` Conda environment holding general CLI and non-Python tools. Both live in your
 cluster home directory (`~`) so they stay available on every login and compute node.
 
 Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps below:
@@ -130,8 +142,8 @@ Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps
    `g010`).
 
 2. **Install `uv` and Python 3.12** from your home directory (see
-   [Managing Python environments with `uv`](Python_with_uv.md) for creating projects and using `uv`
-   inside Slurm batch jobs):
+   [Managing Python environments with `uv`](Python_with_uv.md) for creating projects and using
+   `uv` inside Slurm batch jobs):
 
    ```bash
    cd ~
@@ -187,30 +199,31 @@ Python 3.12, and your prompt should show `(base)`.
 Keep project files and job outputs inside `/net/spaces/mduchin/dnd_shared` rather than your 50 GB
 home directory (see [HPC folder structure and quotas](HPC_folder_structure.md)).
 
-1. On the cluster (`ssh hpc`), create a practice directory inside your personal folder under
-   `Collaborators/`, `Lab_Members/`, or `MSCAPP/` (replace `<GROUP>` and `<YOUR_FOLDER>` with your
-   actual folder names):
+1. On the cluster (`ssh hpc` or `ssh hpc-fe01`), create and enter a practice directory inside your
+   personal folder under `Collaborators/`, `Lab_Members/`, or `MSCAPP/` (replace `<GROUP>` and
+   `<YOUR_FOLDER>` with your actual folder names):
 
    ```bash
    mkdir -p "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job"
+   cd "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job"
    ```
 
-2. Copy `Slurm_examples/` from this repository into that `first-job` directory. From a **local
-   PowerShell** window (after downloading and extracting the repository ZIP on your local machine),
-   you can upload the folder in one command via `hpc-transfer`:
+2. Download just the `Slurm_examples/` folder directly onto the cluster (this also preserves Unix
+   `LF` line endings automatically):
 
-   ```powershell
-   scp -r "$HOME\Downloads\getting-started-on-the-hpc-main\Slurm_examples" "hpc-transfer:/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/"
+   ```bash
+   curl -fsSL https://github.com/peterrrock2/getting-started-on-the-hpc/archive/refs/heads/main.tar.gz \
+     | tar -xz --strip-components=1 "getting-started-on-the-hpc-main/Slurm_examples"
    ```
 
-   _(Alternatively, use FileZilla as shown in
-   [Moving files to and from the cluster](Moving_files_to_and_from_the_cluster.md), or clone the
-   repository on the cluster and copy `Slurm_examples/` over.)_
+   _(Alternatively, you can download the repository on your local machine and upload
+   `Slurm_examples/` with `scp` or FileZilla; see
+   [Moving files to and from the cluster](Moving_files_to_and_from_the_cluster.md).)_
 
 **Checkpoint:** On the cluster, confirm `ex1_simple_slurm.sh` is in place:
 
 ```bash
-ls "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples"
+ls Slurm_examples
 ```
 
 You should see `ex1_simple_slurm.sh` along with the `ex2_*` through `ex5_*` files.
@@ -228,8 +241,8 @@ click **Install**.
 _(See [Connecting VS Code to an interactive DDRI session](Linking_VSCode_to_DSI.md) for the full
 extension reference and troubleshooting tips.)_
 
-1. In your `ssh hpc` PowerShell window (keep this window open for the entire session), request a
-   compute node on the lab's `DDRI` partition:
+1. In your `ssh hpc` (or `ssh hpc-fe01`) PowerShell window (keep this window open for the entire
+   session), request a compute node on the lab's `DDRI` partition:
 
    ```bash
    srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=04:00:00 bash -l
@@ -251,9 +264,9 @@ extension reference and troubleshooting tips.)_
    _(If Slurm assigned a different node, press **Ctrl + Shift + P**, choose **Remote-SSH: Connect
    to Host…**, and type that node name.)_
 
-4. On your first connection to a node, confirm **Linux** if prompted and trust the node's host key.
-   Once connected, check that the bottom-left corner shows **`SSH: q001`** (or your assigned node),
-   then choose **File → Open Folder…** and paste:
+4. On your first connection to a node, confirm **Linux** if prompted and trust the node's host
+   key. Once connected, check that the bottom-left corner shows **`SSH: q001`** (or your assigned
+   node), then choose **File → Open Folder…** and paste:
 
    ```text
    /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples
@@ -304,8 +317,9 @@ Now inspect, submit, and verify your first Slurm batch script directly inside VS
    sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed
    ```
 
-5. Once `sacct` reports `COMPLETED` with exit code `0:0`, click `ex1-JOBID.out` and `ex1-JOBID.err`
-   in VS Code's Explorer sidebar (or read them with `cat ex1-JOBID.out ex1-JOBID.err`).
+5. Once `sacct` reports `COMPLETED` with exit code `0:0`, click `ex1-JOBID.out` and
+   `ex1-JOBID.err` in VS Code's Explorer sidebar (or read them with
+   `cat ex1-JOBID.out ex1-JOBID.err`).
 
 **Checkpoint:** `ex1-JOBID.out` contains the greeting message, `ex1-JOBID.err` contains the
 demonstration `stderr` line, and `sacct` shows `State = COMPLETED` and `ExitCode = 0:0`.
@@ -326,7 +340,7 @@ When you finish, release the interactive compute node so it is available for oth
 
 - Work through Examples 2 through 5 (launcher scripts, Bash arguments, Python CLIs with `uv`, and
   self-chaining job-array waves) in [Slurm Worked Examples](Slurm_examples/README.md).
-- Read [Running Jobs with Slurm](Slurm.md) for the `general` partition QoS tiers, queue limits, and
-  full command reference.
+- Read [Running Jobs with Slurm](Slurm.md) for the `general` partition QoS tiers, queue limits,
+  and full command reference.
 - Check [Troubleshooting](Troubleshooting.md) if you run into `No route to host`, SSH key issues,
   VS Code errors, or quota warnings.

@@ -153,7 +153,8 @@ Typing `exit` returns you to your local Terminal prompt.
 ## 6. Save the lab's SSH shortcuts and connect
 
 Back in your local Terminal window, follow [Save the lab's SSH shortcuts](SSH_shortcuts.md). Once
-that is saved, you can connect anytime with `ssh hpc`.
+that is saved, you can connect anytime with `ssh hpc` (or `ssh hpc-fe01` if the load balancer is
+offline).
 
 - If SSH asks for a passphrase, enter the **key passphrase** you chose in Step 3.
 - If it still asks for your **CNet password**, double-check that your public key was pasted onto a

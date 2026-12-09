@@ -116,18 +116,20 @@ drop files between your local machine and the cluster.
 
    ![FileZilla Main Window](./images/Filezilla_blank.png)
 
-3. To connect using your SSH key, open **File → Site Manager → New site** (name it `UChicago DSI`)
-   and enter:
+3. Open **File → Site Manager → New site** (name it `UChicago DSI`) and enter:
    - **Protocol:** `SFTP - SSH File Transfer Protocol`
-   - **Host:** `login.ds.uchicago.edu`
+   - **Host:** `login.ds.uchicago.edu` _(or `fe01.ds.uchicago.edu` if the load balancer is
+     offline)_
    - **Port:** `22`
-   - **Logon Type:** `Key file`
+   - **Logon Type:** `Interactive`
    - **User:** your UChicago CNetID
-   - **Key file:** browse to your private key (`~/.ssh/id_ed25519` on Mac/Linux or
-     `C:\Users\<you>\.ssh\id_ed25519` on Windows). FileZilla uses this file locally to sign in; if
-     it asks to convert the key format, click OK and save the converted copy on your local
-     machine. _(Alternatively, you can set **Logon Type** to `Ask for password` and enter your
-     CNet password when connecting.)_
+
+   Using **`Interactive`** avoids saving your CNet password to disk: on macOS and Linux it
+   automatically uses your SSH key if loaded in `ssh-agent`, and on Windows (or whenever no key is
+   loaded) it prompts cleanly for your CNet password. _(If you prefer key-based login in FileZilla
+   on Windows without entering a password, add your key under **Edit → Settings → Connection →
+   SFTP → Add key file…**, which converts `~/.ssh/id_ed25519` into a local `.ppk` copy.)_
+
 4. Click **Connect**. If prompted about an unknown host key on your first connection, click **OK**
    to trust `login.ds.uchicago.edu`.
 5. Once connected:
@@ -137,6 +139,10 @@ drop files between your local machine and the cluster.
      `/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job`) into the **Remote site**
      box on the right and press **Enter**.
    - **Drag and drop** files from right to left to download, or from left to right to upload.
+
+_(Tip: If you already have [VS Code connected to a compute node](Linking_VSCode_to_DSI.md), you
+can also drag and drop smaller project files directly into VS Code's Explorer sidebar to upload,
+or right-click a remote file and choose **Download…**.)_
 
 For more help configuring SSH keys in FileZilla, see
 [FileZilla SSH private key setup](https://filezillapro.com/docs/v3/basic-usage-instructions/ssh-private-keys-for-sftp/).

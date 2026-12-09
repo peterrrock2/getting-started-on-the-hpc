@@ -23,11 +23,17 @@ folder at `/net/spaces/mduchin/dnd_shared`.
 
 ---
 
-## Step-by-step setup
+> **First time setting up the cluster?** Follow a complete single-page end-to-end guide:
+>
+> - **[Setup Walkthrough (MacOS)](MacOS_setup_walkthrough.md)**
+> - **[Setup Walkthrough (Windows)](Windows_setup_walkthrough.md)**
 
-Work through these steps in order the first time you get set up (or follow a single-page end-to-end
-guide: [Setup Walkthrough (MacOS)](MacOS_setup_walkthrough.md) or
-[Setup Walkthrough (Windows)](Windows_setup_walkthrough.md)):
+---
+
+## Quick steps
+
+If you prefer a shorter checklist linking out to individual topic guides, work through these steps
+in order:
 
 ### 1. Get a DSI account and lab access
 
@@ -62,8 +68,9 @@ You should see:
 - `whoami` → your **CNetID**
 - `hostname` → the name of the **login node** you landed on (for example, `fe01`, `fe02`, or
   `fe03`)
-- `pwd` → your current directory (with `ssh hpc`, this should be `/net/spaces/mduchin/dnd_shared`;
-  with `ssh hpc-transfer`, it is your home directory `/home/<YOUR_CNETID>`)
+- `pwd` → your current directory (with `ssh hpc` or `ssh hpc-fe01`, this should be
+  `/net/spaces/mduchin/dnd_shared`; with `ssh hpc-transfer`, it is your home directory
+  `/home/<YOUR_CNETID>`)
 
 DSI uses a load balancer (`login.ds.uchicago.edu`), so you may land on a different login node next
 time. That is normal: your files live on shared storage and remain available regardless of which

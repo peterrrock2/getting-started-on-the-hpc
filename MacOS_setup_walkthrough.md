@@ -28,9 +28,20 @@ to the dedicated guides whenever you want screenshots or extra details.
 Open **Terminal** on your Mac (press **Command + Space**, type `Terminal`, and press **Enter**),
 then follow [SSH on Mac or Linux](SSH_on_Mac_and_Linux.md) to:
 
-1. If you already have an `ed25519` SSH key pair (`~/.ssh/id_ed25519` and `~/.ssh/id_ed25519.pub`,
-   for example from GitHub or another server), reuse that key and skip to step 2. Otherwise,
-   generate a new one (`ssh-keygen -t ed25519 -C "your_cnetid@uchicago.edu"`).
+1. Check whether you already have an `ed25519` SSH key pair on your Mac:
+
+   ```bash
+   ls -l ~/.ssh/id_ed25519 ~/.ssh/id_ed25519.pub
+   ```
+
+   If **both files** appear (for example, from GitHub or another server), reuse that key and skip
+   to step 2. If both are missing ("No such file or directory"), generate a new one (press
+   **Return** for the default file location and enter a passphrase):
+
+   ```bash
+   ssh-keygen -t ed25519 -C "your_cnetid@uchicago.edu"
+   ```
+
 2. Store your key passphrase in Apple Keychain so macOS remembers it across restarts:
 
    ```bash
@@ -55,9 +66,9 @@ then follow [SSH on Mac or Linux](SSH_on_Mac_and_Linux.md) to:
    `login.ds.uchicago.edu` load balancer may be temporarily down; replace `login.ds.uchicago.edu`
    with `fe01.ds.uchicago.edu`, or `fe02`/`fe03`.)_
 
-5. On the DSI login node, create `~/.ssh` (if it does not exist yet), set its permissions, and open
-   `authorized_keys` in `nano` (the `-w` flag prevents `nano` from splitting your pasted key across
-   two lines):
+5. On the DSI login node, create `~/.ssh` (if it does not exist yet), set its permissions, and
+   open `authorized_keys` in `nano` (the `-w` flag prevents `nano` from splitting your pasted key
+   across two lines):
 
    ```bash
    mkdir -p ~/.ssh
@@ -83,9 +94,9 @@ then follow [SSH on Mac or Linux](SSH_on_Mac_and_Linux.md) to:
 6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, `q001`, `g010`, and the compute-node wildcard
    block) in `~/.ssh/config` on your Mac by following
    [Save the lab's SSH shortcuts](SSH_shortcuts.md). You can edit `~/.ssh/config` with `nano
-   ~/.ssh/config` or open it in TextEdit with `touch ~/.ssh/config && open -e ~/.ssh/config`.
+~/.ssh/config` or open it in TextEdit with `touch ~/.ssh/config && open -e ~/.ssh/config`.
    _(If the `login.ds.uchicago.edu` load balancer is down, temporarily change `HostName
-   login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under `Host hpc hpc-transfer` so
+login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under `Host hpc hpc-transfer` so
    `ssh hpc`, `rsync`, and VS Code Remote-SSH all work until it recovers; see
    [Troubleshooting](Troubleshooting.md).)_
 
@@ -103,8 +114,8 @@ balancer is down, run `ssh hpc-fe01` instead, or `hpc-fe02`/`hpc-fe03`.)_
 
 ## 2. Install `uv` and Miniforge (`mamba`)
 
-You will use **`uv`** for isolated per-project Python environments and **Miniforge** (`mamba`)
-for a global `base` Conda environment holding general CLI and non-Python tools. Both live in your
+You will use **`uv`** for isolated per-project Python environments and **Miniforge** (`mamba`) for
+a global `base` Conda environment holding general CLI and non-Python tools. Both live in your
 cluster home directory (`~`) so they stay available on every login and compute node.
 
 Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps below:
@@ -121,8 +132,8 @@ Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps
    `g010`).
 
 2. **Install `uv` and Python 3.12** from your home directory (see
-   [Managing Python environments with `uv`](Python_with_uv.md) for creating projects and using `uv`
-   inside Slurm batch jobs):
+   [Managing Python environments with `uv`](Python_with_uv.md) for creating projects and using
+   `uv` inside Slurm batch jobs):
 
    ```bash
    cd ~
@@ -178,31 +189,30 @@ Python 3.12, and your prompt should show `(base)`.
 Keep project files and job outputs inside `/net/spaces/mduchin/dnd_shared` rather than your 50 GB
 home directory (see [HPC folder structure and quotas](HPC_folder_structure.md)).
 
-1. On the cluster (`ssh hpc`), create a practice directory inside your personal folder under
-   `Collaborators/`, `Lab_Members/`, or `MSCAPP/` (replace `<GROUP>` and `<YOUR_FOLDER>` with your
-   actual folder names):
+1. On the cluster (`ssh hpc` or `ssh hpc-fe01`), create and enter a practice directory inside your
+   personal folder under `Collaborators/`, `Lab_Members/`, or `MSCAPP/` (replace `<GROUP>` and
+   `<YOUR_FOLDER>` with your actual folder names):
 
    ```bash
    mkdir -p "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job"
+   cd "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job"
    ```
 
-2. Copy `Slurm_examples/` from this repository into that `first-job` directory. From a **local Mac
-   Terminal** tab (after downloading and unzipping the repository on your Mac), you can upload the
-   folder in one command via `hpc-transfer`:
+2. Download just the `Slurm_examples/` folder directly onto the cluster:
 
    ```bash
-   rsync -avzP ~/Downloads/getting-started-on-the-hpc-main/Slurm_examples/ \
-     "hpc-transfer:/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples/"
+   curl -fsSL https://github.com/peterrrock2/getting-started-on-the-hpc/archive/refs/heads/main.tar.gz \
+     | tar -xz --strip-components=1 "getting-started-on-the-hpc-main/Slurm_examples"
    ```
 
-   _(Alternatively, use FileZilla as shown in
-   [Moving files to and from the cluster](Moving_files_to_and_from_the_cluster.md), or clone the
-   repository on the cluster and copy `Slurm_examples/` over.)_
+   _(Alternatively, you can download the repository on your Mac and upload `Slurm_examples/` with
+   `rsync`, `scp`, or FileZilla; see
+   [Moving files to and from the cluster](Moving_files_to_and_from_the_cluster.md).)_
 
 **Checkpoint:** On the cluster, confirm `ex1_simple_slurm.sh` is in place:
 
 ```bash
-ls "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples"
+ls Slurm_examples
 ```
 
 You should see `ex1_simple_slurm.sh` along with the `ex2_*` through `ex5_*` files.
@@ -220,8 +230,8 @@ open the **Extensions** sidebar (**Command + Shift + X**), search for `Remote - 
 _(See [Connecting VS Code to an interactive DDRI session](Linking_VSCode_to_DSI.md) for the full
 extension reference and troubleshooting tips.)_
 
-1. In your `ssh hpc` Terminal window on your Mac (keep this window open for the entire session),
-   request a compute node on the lab's `DDRI` partition:
+1. In your `ssh hpc` (or `ssh hpc-fe01`) Terminal window on your Mac (keep this window open for
+   the entire session), request a compute node on the lab's `DDRI` partition:
 
    ```bash
    srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=04:00:00 bash -l
@@ -243,9 +253,9 @@ extension reference and troubleshooting tips.)_
    _(If Slurm assigned a different node, press **Command + Shift + P**, choose **Remote-SSH:
    Connect to Host…**, and type that node name.)_
 
-4. On your first connection to a node, confirm **Linux** if prompted and trust the node's host key.
-   Once connected, check that the bottom-left corner shows **`SSH: q001`** (or your assigned node),
-   then choose **File → Open Folder…** and paste:
+4. On your first connection to a node, confirm **Linux** if prompted and trust the node's host
+   key. Once connected, check that the bottom-left corner shows **`SSH: q001`** (or your assigned
+   node), then choose **File → Open Folder…** and paste:
 
    ```text
    /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples
@@ -294,8 +304,9 @@ Now inspect, submit, and verify your first Slurm batch script directly inside VS
    sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed
    ```
 
-5. Once `sacct` reports `COMPLETED` with exit code `0:0`, click `ex1-JOBID.out` and `ex1-JOBID.err`
-   in VS Code's Explorer sidebar (or read them with `cat ex1-JOBID.out ex1-JOBID.err`).
+5. Once `sacct` reports `COMPLETED` with exit code `0:0`, click `ex1-JOBID.out` and
+   `ex1-JOBID.err` in VS Code's Explorer sidebar (or read them with
+   `cat ex1-JOBID.out ex1-JOBID.err`).
 
 **Checkpoint:** `ex1-JOBID.out` contains the greeting message, `ex1-JOBID.err` contains the
 demonstration `stderr` line, and `sacct` shows `State = COMPLETED` and `ExitCode = 0:0`.
@@ -316,7 +327,7 @@ When you finish, release the interactive compute node so it is available for oth
 
 - Work through Examples 2 through 5 (launcher scripts, Bash arguments, Python CLIs with `uv`, and
   self-chaining job-array waves) in [Slurm Worked Examples](Slurm_examples/README.md).
-- Read [Running Jobs with Slurm](Slurm.md) for the `general` partition QoS tiers, queue limits, and
-  full command reference.
+- Read [Running Jobs with Slurm](Slurm.md) for the `general` partition QoS tiers, queue limits,
+  and full command reference.
 - Check [Troubleshooting](Troubleshooting.md) if you run into `No route to host`, SSH key issues,
   VS Code errors, or quota warnings.

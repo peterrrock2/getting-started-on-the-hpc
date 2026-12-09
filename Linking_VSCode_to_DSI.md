@@ -50,7 +50,7 @@ you only need a command-line terminal on a compute node, you can stop after Step
    lab directory:
 
    ```bash
-   ssh hpc
+   ssh hpc   # or ssh hpc-fe01 if the load balancer is offline
    ```
 
 2. At the login-node prompt, request an interactive compute node on the `DDRI` partition:
@@ -147,5 +147,5 @@ When you are done working, clean up in this order so you don't leave idle resour
    running.
 
 _(If your local machine went to sleep or your SSH connection dropped and you lost the terminal
-window, sign back in with `ssh hpc` and cancel the session using `scancel JOBID` with the Job ID
-you wrote down.)_
+window, sign back in with `ssh hpc` (or `ssh hpc-fe01`) and cancel the session using
+`scancel JOBID` with the Job ID you wrote down.)_

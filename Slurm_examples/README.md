@@ -13,19 +13,22 @@ increasingly useful examples:
 
 ## Getting these examples onto the cluster
 
-Upload this entire `Slurm_examples` folder from your local machine into your cluster practice
-folder (`/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job`, where `<GROUP>` is
-`Collaborators`, `Lab_Members`, or `MSCAPP`) using the
-[file transfer guide](../Moving_files_to_and_from_the_cluster.md). _(If you are reading this on
-GitHub, click **Code → Download ZIP** and unzip it on your local machine first.)_
-
-In your **SSH window** on a DSI login node, enter the `Slurm_examples` folder (always run the
-examples from inside this directory so the scripts can find each other):
+In your **SSH window** on a DSI login node, create and enter your practice folder (replacing
+`<GROUP>` with `Collaborators`, `Lab_Members`, or `MSCAPP`, and `<YOUR_FOLDER>` with your personal
+folder name), then download just `Slurm_examples/` directly onto the cluster:
 
 ```bash
-cd /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples
+mkdir -p "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job"
+cd "/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job"
+curl -fsSL https://github.com/peterrrock2/getting-started-on-the-hpc/archive/refs/heads/main.tar.gz \
+  | tar -xz --strip-components=1 "getting-started-on-the-hpc-main/Slurm_examples"
+cd Slurm_examples
 ls
 ```
+
+Always run the examples from inside `Slurm_examples` so the scripts can find each other.
+_(Alternatively, you can download the repository on your local machine and upload
+`Slurm_examples/` using the [file transfer guide](../Moving_files_to_and_from_the_cluster.md).)_
 
 ---
 
@@ -194,7 +197,7 @@ Look at what it does:
    script starts, so those folders must already exist).
 2. Loops over two Bash arrays and submits **two** jobs to
    `ex3_example_child_script_with_arguments.sh`: one with `"Goodbye" "Mars"` and one with `"Hello"
-   "World"`.
+"World"`.
 
 After both jobs finish, check the files created inside `slurm_outputs/` and `slurm_logs/`.
 
@@ -224,9 +227,8 @@ bash ex4_running_subscripts_with_python_clis.sh
 ```
 
 Check `ex4_example_python_run_script_with_arguments.sh` to see how it calls
-`uv run python ex4_cli_example.py --arg1="$1" --arg2="$2"`. (For a real
-project with a `pyproject.toml`, run `uv sync` once beforehand and use `uv run --no-sync` in your
-Slurm script.)
+`uv run python ex4_cli_example.py --arg1="$1" --arg2="$2"`. (For a real project with a
+`pyproject.toml`, run `uv sync` once beforehand and use `uv run --no-sync` in your Slurm script.)
 
 Once the jobs finish, inspect the new `ex4_*` files in `slurm_outputs/` (you should see
 `Python Argument 1` and `Python Argument 2`) and `slurm_logs/` (which contains the simulated error
@@ -236,14 +238,14 @@ message printed to `sys.stderr`). Use `sacct` to confirm both jobs completed wit
 
 ## Example 5: Run many jobs in self-chaining waves (`ex5_submit_wave.sh`)
 
-Suppose you need to run 5,000 individual jobs, but the queue caps you at **200 submitted jobs** and
-**24 concurrent jobs** (or another concurrency limit). Submitting `--array=0-4999` all at once is
-rejected because every array task counts toward the 200-job submission limit.
+Suppose you need to run 5,000 individual jobs, but the queue caps you at **200 submitted jobs**
+and **24 concurrent jobs** (or another concurrency limit). Submitting `--array=0-4999` all at once
+is rejected because every array task counts toward the 200-job submission limit.
 
 This example gives you a self-chaining **wave controller** that stays below the queue cap
-automatically while running unattended after you disconnect. To keep the demo small and safe to run
-verbatim on the cluster, `ex5_params.csv` has **12 rows**, and `ex5_submit_wave.sh` simulates the
-queue limits at tiny scale:
+automatically while running unattended after you disconnect. To keep the demo small and safe to
+run verbatim on the cluster, `ex5_params.csv` has **12 rows**, and `ex5_submit_wave.sh` simulates
+the queue limits at tiny scale:
 
 - `TOTAL_JOBS=12` (12 individual jobs total)
 - `WAVE_SIZE=4` (only 4 array tasks submitted per wave)
@@ -268,8 +270,8 @@ How the files work together:
    a tiny 1-CPU controller job pointing back to `ex5_submit_wave.sh 4` with
    `--dependency=afterany:<WAVE_JOB_ID>`.
 2. As soon as Wave 1 finishes and clears the queue, Slurm runs the controller job, which submits
-   Wave 2 (`4-7%2`) and queues the next controller (`8`), and so on until all `TOTAL_JOBS` have run.
-   At no point do more than `WAVE_SIZE + 1` jobs exist in the queue at once.
+   Wave 2 (`4-7%2`) and queues the next controller (`8`), and so on until all `TOTAL_JOBS` have
+   run. At no point do more than `WAVE_SIZE + 1` jobs exist in the queue at once.
 3. `ex5_wave_worker.py` reads the CSV row(s) for `$SLURM_ARRAY_TASK_ID`, writes each result
    atomically via a `.tmp` file into `ex5_outputs/`, and skips any row whose output already exists
    so preempted jobs resume cleanly.
@@ -285,12 +287,13 @@ still pending, `--dependency=afterany` will treat the wave as finished and launc
    inside `ex5_wave_worker.py`.
 2. Set `--partition`, `--mem`, and `--time` in `ex5_worker.sh` (and `--partition` in
    `ex5_submit_wave.sh`).
-3. Change the constants at the top of `ex5_submit_wave.sh` to match your queue limits: for example,
-   `TOTAL_JOBS=5000`, `WAVE_SIZE=150` (leaving headroom under 200), and `MAX_CONCURRENT=24` (on
-   `general`, or up to whatever concurrency limit applies to your queue).
+3. Change the constants at the top of `ex5_submit_wave.sh` to match your queue limits: for
+   example, `TOTAL_JOBS=5000`, `WAVE_SIZE=150` (leaving headroom under 200), and
+   `MAX_CONCURRENT=24` (on `general`, or up to whatever concurrency limit applies to your queue).
 4. If each individual run is very short (under a few minutes), increase `ROWS_PER_TASK` (for
    example, `ROWS_PER_TASK=10` and `TOTAL_JOBS=500`) so each Slurm job runs 10 rows back to back
    instead of scheduling 5,000 tiny jobs.
 
 See [DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/)
-and [DSI environment management](https://cluster-policy.ds.uchicago.edu/using-the-cluster/environments/).
+and
+[DSI environment management](https://cluster-policy.ds.uchicago.edu/using-the-cluster/environments/).

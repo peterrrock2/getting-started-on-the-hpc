@@ -140,7 +140,31 @@ When you run `ls -l`, the first column shows file permissions, like:
 - The next nine characters show read (`r`), write (`w`), and execute (`x`) permissions in three
   groups: **owner** (`rwx`), **group** (`r-x`), and **others/anonymous users** (`---`).
 
-To run a Bash script:
+### Numeric (`chmod`) permissions
+
+Commands like `chmod 700 ~/.ssh` or `chmod 600 ~/.ssh/authorized_keys` set all three groups at
+once using three digits (**owner**, **group**, **others**). Each digit is the sum of its enabled
+permissions: read (`r` = `4`), write (`w` = `2`), and execute (`x` = `1`):
+
+| Digit | Symbols | Meaning                        |
+| ----- | ------- | ------------------------------ |
+| `0`   | `---`   | No permissions                 |
+| `1`   | `--x`   | Execute only                   |
+| `2`   | `-w-`   | Write only                     |
+| `3`   | `-wx`   | Write and execute              |
+| `4`   | `r--`   | Read only                      |
+| `5`   | `r-x`   | Read and execute               |
+| `6`   | `rw-`   | Read and write                 |
+| `7`   | `rwx`   | Read, write, and execute (all) |
+
+Common examples on the cluster:
+
+- `chmod 700 ~/.ssh` (`rwx------`): only you can enter, list, and modify `~/.ssh`.
+- `chmod 600 ~/.ssh/authorized_keys` (`rw-------`): only you can read and edit your key file.
+- `chmod 750 script.sh` (`rwxr-x---`): you can edit and run it, your group can read and run it,
+  and others have no access.
+
+### Running scripts
 
 - `bash script.sh`: runs the script using Bash (works even without execute permission).
 - `chmod +x script.sh`: adds execute (`x`) permission so you can run the script directly with
