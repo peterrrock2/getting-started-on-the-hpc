@@ -1,0 +1,117 @@
+/* Furo theme refinements ported from mggg/GerryChain's blush-blue palette. */
+
+/* Deepen light-mode visited links so they stay legible on the rose-paper canvas. */
+body {
+  --color-brand-visited: #6b21a8;
+}
+
+/* Match :target heading highlights to the active palette in both modes. */
+body {
+  --color-highlight-on-target: color-mix(
+    in srgb,
+    var(--color-brand-primary) 14%,
+    var(--color-background-primary)
+  );
+}
+
+/* Pull the sidebar surface closer to the page canvas and deepen sidebar text contrast. */
+body {
+  --color-sidebar-background: color-mix(
+    in srgb,
+    var(--color-background-primary) 60%,
+    var(--color-background-secondary)
+  );
+  --color-sidebar-link-text: color-mix(
+    in srgb,
+    var(--color-foreground-primary) 55%,
+    var(--color-foreground-secondary)
+  );
+  --color-sidebar-caption-text: color-mix(
+    in srgb,
+    var(--color-foreground-primary) 35%,
+    var(--color-foreground-muted)
+  );
+  --sidebar-caption-font-size: var(--font-size--normal);
+}
+
+.sidebar-tree .reference {
+  font-weight: 500;
+}
+
+.sidebar-tree .current-page > .reference,
+.toc-tree li.scroll-current > .reference {
+  font-weight: 900;
+}
+
+body[data-theme="dark"] .sidebar-tree .reference {
+  font-weight: 400;
+}
+
+body[data-theme="dark"] .sidebar-tree .current-page > .reference {
+  font-weight: 900;
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-theme="auto"] .sidebar-tree .reference {
+    font-weight: 400;
+  }
+
+  body[data-theme="auto"] .sidebar-tree .current-page > .reference {
+    font-weight: 900;
+  }
+}
+
+/* Faint hairline border keeps rose-tinted code blocks distinct from the page canvas. */
+body {
+  --docs-hairline: color-mix(
+    in srgb,
+    var(--color-foreground-primary) 18%,
+    transparent
+  );
+}
+
+body[data-theme="dark"] {
+  --docs-hairline: color-mix(
+    in srgb,
+    var(--color-foreground-primary) 12%,
+    transparent
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-theme="auto"] {
+    --docs-hairline: color-mix(
+      in srgb,
+      var(--color-foreground-primary) 12%,
+      transparent
+    );
+  }
+}
+
+[role="main"] div.highlight > pre {
+  border: 1px solid var(--docs-hairline);
+  border-radius: 4px;
+}
+
+/* Collapsible auto-embedded example script panels. */
+details.example-script {
+  margin: 0.75rem 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--docs-hairline);
+  border-radius: 6px;
+  background-color: var(--color-sidebar-background);
+}
+
+details.example-script > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+
+details.example-script[open] > summary {
+  margin-bottom: 0.6rem;
+}
+
+details.example-script .highlight {
+  margin: 0;
+}

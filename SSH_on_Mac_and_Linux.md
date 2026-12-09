@@ -13,8 +13,12 @@ If you are on campus Wi-Fi, you can skip this step.
 
 1. Open your browser and go to [https://cvpn.uchicago.edu](https://cvpn.uchicago.edu).
 2. Sign in with your **CNetID**, password, and two-factor authentication (Duo), then follow the
-   prompts to download and install the **Cisco AnyConnect** client.
-3. Open **Cisco AnyConnect**, connect to `cvpn.uchicago.edu`, and complete the sign-in.
+   prompts to download and install **Cisco Secure Client (AnyConnect)**.
+3. Open **Cisco Secure Client (AnyConnect)**, connect to `cvpn.uchicago.edu`, and complete the
+   sign-in.
+
+For OS-specific installation instructions, search `cVPN` on the
+[UChicago IT Services portal](https://uchicago.service-now.com/it).
 
 ---
 
@@ -42,7 +46,8 @@ Check whether you already have an `ed25519` key pair:
 ls -l ~/.ssh/id_ed25519 ~/.ssh/id_ed25519.pub
 ```
 
-- If **both files** appear, you already have a key pair and can skip to **Step 4**.
+- If **both files** appear, you can reuse your existing `ed25519` key (even if you created it for
+  GitHub or another server) and skip straight to **Step 4**.
 - If both are missing ("No such file or directory"), create a new key in **Step 3**.
 - If only one of the two files exists, stop and check with your mentor before overwriting
   anything.

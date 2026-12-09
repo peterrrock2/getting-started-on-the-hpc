@@ -5,10 +5,10 @@ the **University of Chicago Data Science Institute (DSI) high-performance comput
 cluster**. It is written for people who have never used a cluster before and may not yet be
 comfortable working in a terminal.
 
-## What is a cluster?
+## Cluster overview
 
-A cluster is a collection of powerful computers (called **nodes**) that you connect to over the
-internet from your local machine:
+A cluster is a collection of powerful computing **nodes** that you connect to over the internet
+from your local machine:
 
 - **Login nodes:** You sign in to a login node to organize files, write or upload scripts, and
   submit work. Do **not** run heavy computations on a login node: that steals resources from other
@@ -25,7 +25,9 @@ folder at `/net/spaces/mduchin/dnd_shared`.
 
 ## Step-by-step setup
 
-Work through these steps in order the first time you get set up:
+Work through these steps in order the first time you get set up (or follow a single-page end-to-end
+guide: [Setup Walkthrough (MacOS)](MacOS_setup_walkthrough.md) or
+[Setup Walkthrough (Windows)](Windows_setup_walkthrough.md)):
 
 ### 1. Get a DSI account and lab access
 
@@ -107,6 +109,8 @@ even after you disconnect or shut down your local machine.
 | [Slurm.md](Slurm.md)                                                               | Running your first batch job, DSI QoS tiers, and a reference for `sbatch`, `squeue`, `sacct`, and `scancel`. |
 | [Slurm_examples/README.md](Slurm_examples/README.md)                               | Worked examples of Bash scripts, passing arguments, and running Python CLIs on Slurm.                        |
 | [Linking_VSCode_to_DSI.md](Linking_VSCode_to_DSI.md)                               | Requesting interactive `DDRI` compute nodes and connecting VS Code Remote-SSH.                               |
+| [MacOS_setup_walkthrough.md](MacOS_setup_walkthrough.md)                           | End-to-end MacOS walkthrough: SSH, `uv` and Miniforge (`mamba`), VS Code Remote-SSH, and Slurm Example 1.    |
+| [Windows_setup_walkthrough.md](Windows_setup_walkthrough.md)                       | End-to-end Windows walkthrough: SSH, `uv` and Miniforge (`mamba`), VS Code Remote-SSH, and Slurm Example 1.  |
 | [Troubleshooting.md](Troubleshooting.md)                                           | Fixes for common SSH, cVPN, load-balancer outage, VS Code, Slurm, `uv`, and storage errors.                  |
 
 ---

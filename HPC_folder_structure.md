@@ -17,7 +17,7 @@ work safe.
 
 ---
 
-## Where the lab works
+## Lab working folders
 
 For day-to-day lab work, keep your code, data, and Slurm outputs inside your personal directory
 under the top-level group folder in `/net/spaces/mduchin/dnd_shared` that applies to you:
