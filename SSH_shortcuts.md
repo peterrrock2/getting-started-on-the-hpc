@@ -51,15 +51,29 @@ you don't have duplicate `Host hpc` entries.
 ```ssh-config
 Host hpc hpc-transfer
     HostName login.ds.uchicago.edu
+
+# Sometimes the login load balancer is offline, so you can connect directly to a specific login
+# node instead of the load balancer.
+Host hpc-fe01
+    HostName fe01.ds.uchicago.edu
+
+Host hpc-fe02
+    HostName fe02.ds.uchicago.edu
+
+Host hpc-fe03
+    HostName fe03.ds.uchicago.edu
+
+Host hpc hpc-transfer hpc-fe??
     User YOUR_CNETID
     IdentityFile ~/.ssh/id_ed25519
     AddKeysToAgent yes
+    ForwardAgent yes
 
-Host hpc
+Host hpc hpc-fe??
     RequestTTY yes
     RemoteCommand cd /net/spaces/mduchin/dnd_shared && exec bash -l
 
-# Common DDRI compute nodes (appear in VS Code's Remote-SSH dropdown)
+# Common DDRI compute nodes (clickable in VS Code Remote-SSH)
 Host q001 g010
     ProxyJump hpc-transfer
 
@@ -69,7 +83,11 @@ Host q??? g??? o??? k??? l??? p??? sn*
     User YOUR_CNETID
     IdentityFile ~/.ssh/id_ed25519
     AddKeysToAgent yes
+    ForwardAgent yes
 ```
+
+`ForwardAgent yes` lets tools like `git` on the cluster authenticate with GitHub using the SSH key
+loaded in your local SSH agent, without copying your private key onto the cluster.
 
 _(Note: On macOS, you can also add `UseKeychain yes` under `Host hpc hpc-transfer` and the
 wildcard block if you want macOS to automatically unlock your key from Keychain.)_

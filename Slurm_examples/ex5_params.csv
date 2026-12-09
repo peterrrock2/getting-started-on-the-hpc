@@ -1,0 +1,13 @@
+run_id,region,seed
+0,north,101
+1,north,102
+2,north,103
+3,south,201
+4,south,202
+5,south,203
+6,east,301
+7,east,302
+8,east,303
+9,west,401
+10,west,402
+11,west,403

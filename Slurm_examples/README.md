@@ -1,12 +1,13 @@
 # Slurm Worked Examples
 
-Once you have [run your first one-line job](../Slurm.md), this folder walks you through four
+Once you have [run your first one-line job](../Slurm.md), this folder walks you through five
 increasingly useful examples:
 
 1. Submitting a standalone Bash script and reading its output and error logs
 2. Submitting a child job from a launcher script
 3. Launching multiple jobs with different Bash arguments
 4. Launching multiple jobs that pass arguments to a Python script
+5. Submitting more jobs than the queue limit using self-chaining Slurm job-array waves
 
 ---
 
@@ -43,8 +44,9 @@ shell. Right underneath it, lines starting with `#SBATCH` tell Slurm what resour
 | `#SBATCH --partition=DDRI`     | Partition/queue to run on (`DDRI` for the lab, or `general`)                                  |
 | `#SBATCH --qos=general`        | QoS tier for `--partition=general` (`general`, `protected`, or `interactive`; omit on `DDRI`) |
 | `#SBATCH --job-name=NAME`      | Name of the job (useful for `squeue` and `sacct`)                                             |
-| `#SBATCH --output=file-%j.out` | Standard output log (`%j` is replaced by the job ID)                                          |
-| `#SBATCH --error=file-%j.err`  | Standard error log (`%j` is replaced by the job ID)                                           |
+| `#SBATCH --array=0-2%2`        | Job array indices (`0-2`) and max concurrent tasks (`%2`)                                     |
+| `#SBATCH --output=file-%j.out` | Standard output log (`%j` is job ID; for arrays use `%A_%a` for array ID + task ID)           |
+| `#SBATCH --error=file-%j.err`  | Standard error log (`%j` is job ID; for arrays use `%A_%a` for array ID + task ID)            |
 | `#SBATCH --time=HH:MM:SS`      | Maximum runtime (wall time, also `D-HH:MM:SS`)                                                |
 | `#SBATCH --cpus-per-task=N`    | Number of CPUs per task                                                                       |
 | `#SBATCH --mem=SIZE`           | Memory per node (e.g., `1G`, `8G`, `32G`)                                                     |
@@ -235,10 +237,63 @@ message printed to `sys.stderr`). Use `sacct` to confirm both jobs completed wit
 
 ---
 
-## Scaling up beyond a handful of jobs
+## Example 5: Run many jobs in self-chaining waves (`ex5_submit_wave.sh`)
 
-For a large set of inputs (dozens or hundreds of parameter combinations), DSI recommends using a
-**Slurm job array** (`#SBATCH --array=0-99%20`) rather than a loop of `sbatch` calls so you stay
-within queue limits and keep cluster scheduling fair. See
-[DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/) and
-[DSI environment management](https://cluster-policy.ds.uchicago.edu/using-the-cluster/environments/).
+Suppose you need to run 5,000 individual jobs, but the queue caps you at **200 submitted jobs** and
+**24 concurrent jobs** (or another concurrency limit). Submitting `--array=0-4999` all at once is
+rejected because every array task counts toward the 200-job submission limit.
+
+This example gives you a self-chaining **wave controller** that stays below the queue cap
+automatically while running unattended after you disconnect. To keep the demo small and safe to run
+verbatim on the cluster, [ex5_params.csv](ex5_params.csv) has **12 rows**, and
+[ex5_submit_wave.sh](ex5_submit_wave.sh) simulates the queue limits at tiny scale:
+
+- `TOTAL_JOBS=12` (12 individual jobs total)
+- `WAVE_SIZE=4` (only 4 array tasks submitted per wave)
+- `MAX_CONCURRENT=2` (at most 2 tasks running at once)
+- `ROWS_PER_TASK=1` (1 CSV row per Slurm job)
+
+You can test one worker task locally before submitting:
+
+```bash
+uv run python ex5_wave_worker.py --params ex5_params.csv --output-dir ex5_outputs --task-index 0
+```
+
+To launch the full 3-wave demo (`0-3%2`, then `4-7%2`, then `8-11%2`):
+
+```bash
+bash ex5_submit_wave.sh
+```
+
+How the files work together:
+
+1. [ex5_submit_wave.sh](ex5_submit_wave.sh) submits Wave 1 (`--array=0-3%2` of
+   [ex5_worker.sh](ex5_worker.sh)) and immediately queues a tiny 1-CPU controller job pointing back
+   to `ex5_submit_wave.sh 4` with `--dependency=afterany:<WAVE_JOB_ID>`.
+2. As soon as Wave 1 finishes and clears the queue, Slurm runs the controller job, which submits
+   Wave 2 (`4-7%2`) and queues the next controller (`8`), and so on until all `TOTAL_JOBS` have run.
+   At no point do more than `WAVE_SIZE + 1` jobs exist in the queue at once.
+3. [ex5_wave_worker.py](ex5_wave_worker.py) reads the CSV row(s) for `$SLURM_ARRAY_TASK_ID`, writes
+   each result atomically via a `.tmp` file into `ex5_outputs/`, and skips any row whose output
+   already exists so preempted jobs resume cleanly.
+
+**Stopping a wave sweep early:** If you want to cancel a sweep in progress, cancel the pending
+`ex5_wave_controller` job **first**, then cancel the active `ex5_wave_worker` array job
+(`scancel CTRL_JOB_ID WAVE_JOB_ID`). If you cancel only the worker array while the controller is
+still pending, `--dependency=afterany` will treat the wave as finished and launch the next wave.
+
+**Adapting this framework to 5,000 jobs:**
+
+1. Replace [ex5_params.csv](ex5_params.csv) with your real 5,000-row parameter table and swap the
+   computation inside [ex5_wave_worker.py](ex5_wave_worker.py).
+2. Set `--partition`, `--mem`, and `--time` in [ex5_worker.sh](ex5_worker.sh) (and `--partition` in
+   [ex5_submit_wave.sh](ex5_submit_wave.sh)).
+3. Change the constants at the top of [ex5_submit_wave.sh](ex5_submit_wave.sh) to match your queue
+   limits: for example, `TOTAL_JOBS=5000`, `WAVE_SIZE=150` (leaving headroom under 200), and
+   `MAX_CONCURRENT=24` (on `general`, or up to whatever concurrency limit applies to your queue).
+4. If each individual run is very short (under a few minutes), increase `ROWS_PER_TASK` (for
+   example, `ROWS_PER_TASK=10` and `TOTAL_JOBS=500`) so each Slurm job runs 10 rows back to back
+   instead of scheduling 5,000 tiny jobs.
+
+See [DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/)
+and [DSI environment management](https://cluster-policy.ds.uchicago.edu/using-the-cluster/environments/).
