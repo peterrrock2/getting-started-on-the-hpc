@@ -168,9 +168,8 @@ _SLURM_EXAMPLE_INCLUDES: list[tuple[str, list[tuple[str, str]]]] = [
         "## Example 5:",
         [
             ("ex5_params.csv", "text"),
-            ("ex5_submit_wave.sh", "bash"),
-            ("ex5_worker.sh", "bash"),
-            ("ex5_wave_worker.py", "python"),
+            ("ex5_batch_array.sh", "bash"),
+            ("ex5_batch_worker.py", "python"),
         ],
     ),
 ]

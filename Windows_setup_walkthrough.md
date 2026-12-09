@@ -341,7 +341,7 @@ When you finish, release the interactive compute node so it is available for oth
 ## Where to go next
 
 - Work through Examples 2 through 5 (launcher scripts, Bash arguments, Python CLIs with `uv`, and
-  self-chaining job-array waves) in [Slurm Worked Examples](Slurm_examples/README.md).
+  batched parallel job arrays) in [Slurm Worked Examples](Slurm_examples/README.md).
 - Read [Running Jobs with Slurm](Slurm.md) for the `general` partition QoS tiers, queue limits,
   and full command reference.
 - Check [Troubleshooting](Troubleshooting.md) if you run into `No route to host`, SSH key issues,

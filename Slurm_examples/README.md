@@ -7,7 +7,7 @@ increasingly useful examples:
 2. Submitting a child job from a launcher script
 3. Launching multiple jobs with different Bash arguments
 4. Launching multiple jobs that pass arguments to a Python script
-5. Submitting more jobs than the queue limit using self-chaining Slurm job-array waves
+5. Batching and parallelizing many runs in a bounded Slurm job array
 
 ---
 
@@ -236,63 +236,63 @@ message printed to `sys.stderr`). Use `sacct` to confirm both jobs completed wit
 
 ---
 
-## Example 5: Run many jobs in self-chaining waves (`ex5_submit_wave.sh`)
+## Example 5: Batch and parallelize many runs in a Slurm job array (`ex5_batch_array.sh`)
 
-Suppose you need to run 5,000 individual jobs, but the queue caps you at **200 submitted jobs**
-and **24 concurrent jobs** (or another concurrency limit). Submitting `--array=0-4999` all at once
-is rejected because every array task counts toward the 200-job submission limit.
+Suppose you need to run 5,000 parameter combinations, while the queue caps you at **200 submitted
+jobs** and **24 running jobs**. Submitting `--array=0-4999` directly is rejected since every array
+task counts toward the 200-job submission limit.
 
-This example gives you a self-chaining **wave controller** that stays below the queue cap
-automatically while running unattended after you disconnect. To keep the demo small and safe to
-run verbatim on the cluster, `ex5_params.csv` has **12 rows**, and `ex5_submit_wave.sh` simulates
-the queue limits at tiny scale:
+Instead of scheduling 5,000 tiny Slurm jobs, submit a **bounded Slurm job array** where each task
+processes a slice of rows from `ex5_params.csv` and runs multiple rows concurrently across its
+allocated CPUs (`--cpus-per-task`). To keep the demo small and safe to run verbatim on the cluster,
+`ex5_params.csv` has **12 rows** and `ex5_batch_array.sh` uses tiny defaults:
 
-- `TOTAL_JOBS=12` (12 individual jobs total)
-- `WAVE_SIZE=4` (only 4 array tasks submitted per wave)
-- `MAX_CONCURRENT=2` (at most 2 tasks running at once)
-- `ROWS_PER_TASK=1` (1 CSV row per Slurm job)
+- `--array=0-2%2` (3 array tasks total, at most 2 running at once)
+- `--cpus-per-task=2` (2 parallel worker processes inside each Slurm task)
+- 4 CSV rows per task, assigned by round-robin striding (`row_index % task_count == task_index`)
 
-You can test one worker task locally before submitting:
+You can test one array task locally before submitting:
 
 ```bash
-uv run python ex5_wave_worker.py --params ex5_params.csv --output-dir ex5_outputs --task-index 0
+uv run python ex5_batch_worker.py \
+    --params ex5_params.csv \
+    --output-dir ex5_outputs \
+    --task-index 0 \
+    --task-count 3 \
+    --workers 2
 ```
 
-To launch the full 3-wave demo (`0-3%2`, then `4-7%2`, then `8-11%2`):
+To submit the full 3-task demo array:
 
 ```bash
-bash ex5_submit_wave.sh
+mkdir -p slurm_outputs slurm_logs
+sbatch ex5_batch_array.sh
 ```
 
 How the files work together:
 
-1. `ex5_submit_wave.sh` submits Wave 1 (`--array=0-3%2` of `ex5_worker.sh`) and immediately queues
-   a tiny 1-CPU controller job pointing back to `ex5_submit_wave.sh 4` with
-   `--dependency=afterany:<WAVE_JOB_ID>`.
-2. As soon as Wave 1 finishes and clears the queue, Slurm runs the controller job, which submits
-   Wave 2 (`4-7%2`) and queues the next controller (`8`), and so on until all `TOTAL_JOBS` have
-   run. At no point do more than `WAVE_SIZE + 1` jobs exist in the queue at once.
-3. `ex5_wave_worker.py` reads the CSV row(s) for `$SLURM_ARRAY_TASK_ID`, writes each result
-   atomically via a `.tmp` file into `ex5_outputs/`, and skips any row whose output already exists
-   so preempted jobs resume cleanly.
+1. `ex5_batch_array.sh` submits one bounded array (`0-2%2`) with 2 CPUs per task and passes Slurm's
+   `$SLURM_ARRAY_TASK_ID`, `$SLURM_ARRAY_TASK_COUNT`, and `$SLURM_CPUS_PER_TASK` into
+   `ex5_batch_worker.py`.
+2. `ex5_batch_worker.py` selects every `task_count`-th row of `ex5_params.csv` (`row_index %
+   task_count == task_index`) so slow or clustered parameter rows spread evenly across tasks rather
+   than piling onto one worker, then executes those rows in parallel with `ProcessPoolExecutor`.
+3. Each case writes `ex5_outputs/result_<run_id>.txt` atomically via a `.tmp` file and skips any
+   row whose output already exists, so a preempted or requeued task resumes cleanly without redoing
+   finished work.
+4. Stopping the entire sweep takes a single command: `scancel ARRAY_JOB_ID`.
 
-**Stopping a wave sweep early:** If you want to cancel a sweep in progress, cancel the pending
-`ex5_wave_controller` job **first**, then cancel the active `ex5_wave_worker` array job
-(`scancel CTRL_JOB_ID WAVE_JOB_ID`). If you cancel only the worker array while the controller is
-still pending, `--dependency=afterany` will treat the wave as finished and launch the next wave.
+**Adapting this framework to 5,000 runs:**
 
-**Adapting this framework to 5,000 jobs:**
-
-1. Replace `ex5_params.csv` with your real 5,000-row parameter table and swap the computation
-   inside `ex5_wave_worker.py`.
-2. Set `--partition`, `--mem`, and `--time` in `ex5_worker.sh` (and `--partition` in
-   `ex5_submit_wave.sh`).
-3. Change the constants at the top of `ex5_submit_wave.sh` to match your queue limits: for
-   example, `TOTAL_JOBS=5000`, `WAVE_SIZE=150` (leaving headroom under 200), and
-   `MAX_CONCURRENT=24` (on `general`, or up to whatever concurrency limit applies to your queue).
-4. If each individual run is very short (under a few minutes), increase `ROWS_PER_TASK` (for
-   example, `ROWS_PER_TASK=10` and `TOTAL_JOBS=500`) so each Slurm job runs 10 rows back to back
-   instead of scheduling 5,000 tiny jobs.
+1. Replace `ex5_params.csv` with your 5,000-row parameter table and swap the computation inside
+   `ex5_batch_worker.py`.
+2. Update the `#SBATCH` directives in `ex5_batch_array.sh` to match your queue limits: for example,
+   on `--partition=general` (`--qos=general`), `#SBATCH --array=0-99%24` and
+   `#SBATCH --cpus-per-task=4` runs 100 tasks (50 rows each) with 4 rows executing concurrently per
+   task, giving up to 96 runs in flight at once while staying well under the 200-submitted /
+   24-running cap.
+3. Size `#SBATCH --mem` for all parallel workers inside one task (for example, 4 workers needing
+   2 GB each → `--mem=8G`) and `#SBATCH --time` for that task's batch of rows.
 
 See [DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/)
 and

@@ -220,27 +220,28 @@ each user at **24 running jobs** and **200 submitted jobs** at once, and **each 
 job array counts as one submitted job** toward that 200-job ceiling. Submitting `#SBATCH
 --array=0-4999` directly will be rejected.
 
-To run thousands of jobs within a 200-job queue cap and a concurrency limit, use **self-chaining
-job-array waves** (optionally combined with packing multiple short runs into each task):
+To run thousands of parameter combinations within a 200-job queue cap and a concurrency limit,
+**batch rows onto a bounded Slurm job array** and parallelize inside each worker:
 
 1. **List all runs in one file** (for example, a `params.csv` with 5,000 rows).
-2. **Submit one bounded wave at a time:** Choose a `WAVE_SIZE` safely below the queue cap (for
-   example, `150` when the cap is `200`) and a concurrency throttle (`%24` on `general`). Wave 1
-   submits `--array=0-149%24`.
-3. **Chain the next wave with `--dependency=afterany`:** Along with Wave 1, submit a tiny 1-CPU
-   controller job that waits until Wave 1 finishes and leaves the queue, then automatically
-   submits Wave 2 (`--array=150-299%24`) and queues the next controller. At most `WAVE_SIZE + 1`
-   jobs ever exist in the queue at once, and the entire 5,000-job sweep runs unattended after you
-   disconnect.
-4. **Pack very short runs when helpful:** If each individual run takes only seconds or a few
-   minutes, set `ROWS_PER_TASK` above `1` (for example, `10` or `50`) so each Slurm job processes
-   a small batch of rows instead of paying Slurm scheduling overhead thousands of times.
+2. **Submit one bounded array:** Pick an array size safely below the 200-job cap and a concurrency
+   throttle matching your queue (for example, `#SBATCH --array=0-99%24` on `general`, which gives
+   100 tasks of 50 rows each, at most 24 running at once).
+3. **Parallelize inside each worker:** Request multiple CPUs per task (`#SBATCH --cpus-per-task=4`)
+   and run rows concurrently inside the task (for example, with Python's `ProcessPoolExecutor`).
+   With 24 tasks running 4 CPUs each, up to 96 runs execute in parallel while using only 100 queued
+   jobs and one `sbatch` / `scancel` ID.
+4. **Spread work evenly with striding:** Assign row `i` to task `i % $SLURM_ARRAY_TASK_COUNT` so
+   slow or clustered parameters spread across all tasks instead of bottlenecking a single worker.
 5. **Make each run resumable:** Write each result atomically (to a `.tmp` file, then rename) and
-   skip rows whose output file already exists so preempted `general`-tier jobs resume cleanly.
+   skip rows whose output file already exists so preempted `general`-tier tasks resume cleanly.
+
+_(Only if each individual run is already so long or heavy that even a small batch cannot fit inside
+one job's wall time do you need to split submissions into multiple sequential arrays.)_
 
 See
-[Example 5 in Slurm_examples](Slurm_examples/README.md#example-5-run-many-jobs-in-self-chaining-waves-ex5_submit_wavesh)
-for a small, runnable wave framework you can adapt directly to 5,000 jobs.
+[Example 5 in Slurm_examples](Slurm_examples/README.md#example-5-batch-and-parallelize-many-runs-in-a-slurm-job-array-ex5_batch_arraysh)
+for a small, runnable batched-worker framework you can adapt directly to 5,000 runs.
 
 ---
 
@@ -248,4 +249,4 @@ for a small, runnable wave framework you can adapt directly to 5,000 jobs.
 
 Ready to submit real scripts and run Python jobs? Head to
 [Slurm_examples/README.md](Slurm_examples/README.md) for five step-by-step examples that build
-from a simple Bash script up to a self-chaining job-array wave framework.
+from a simple Bash script up to a batched, parallel Slurm job array.

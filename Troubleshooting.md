@@ -133,8 +133,8 @@ On `--partition=general`, DSI enforces strict per-user limits:
   in a Slurm job array counts toward the 200-submitted limit).
 
 For lab work on `--partition=DDRI`, omit `--qos` altogether. For large sweeps on `general`, use
-the bounded self-chaining wave pattern in
-[Slurm_examples/README.md](Slurm_examples/README.md#example-5-run-many-jobs-in-self-chaining-waves-ex5_submit_wavesh).
+the batched parallel job-array pattern in
+[Slurm_examples/README.md](Slurm_examples/README.md#example-5-batch-and-parallelize-many-runs-in-a-slurm-job-array-ex5_batch_arraysh).
 
 ### Job fails immediately with no `.out` or `.err` file
 
@@ -157,12 +157,6 @@ sacct --format=JobID,JobName,State,MaxRSS,ExitCode,Elapsed -j JOBID
 - **`OUT_OF_MEMORY`:** Check `MaxRSS` on the `.batch` row and raise `#SBATCH --mem=...` above it.
 - **`TIMEOUT`:** Raise `#SBATCH --time=...` (and checkpoint or skip finished outputs so restarted
   runs do not repeat completed work).
-
-### Cancelling a wave sweep (`ex5_submit_wave.sh`) still launches the next wave
-
-Always cancel the pending `ex5_wave_controller` job **first**, then cancel the running worker
-array (`scancel CTRL_JOB_ID WAVE_JOB_ID`). Cancelling only the worker array satisfies
-`--dependency=afterany` and triggers the controller to submit the next wave.
 
 ---
 
