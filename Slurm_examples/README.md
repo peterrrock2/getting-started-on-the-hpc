@@ -14,7 +14,8 @@ increasingly useful examples:
 ## Getting these examples onto the cluster
 
 Upload this entire `Slurm_examples` folder from your local machine into your cluster practice
-folder (`/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job`) using the
+folder (`/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job`, where `<GROUP>` is
+`Collaborators`, `Lab_Members`, or `MSCAPP`) using the
 [file transfer guide](../Moving_files_to_and_from_the_cluster.md). _(If you are reading this on
 GitHub, click **Code → Download ZIP** and unzip it on your local machine first.)_
 
@@ -22,7 +23,7 @@ In your **SSH window** on a DSI login node, enter the `Slurm_examples` folder (a
 examples from inside this directory so the scripts can find each other):
 
 ```bash
-cd /net/spaces/mduchin/dnd_shared/$USER/first-job/Slurm_examples
+cd /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples
 ls
 ```
 

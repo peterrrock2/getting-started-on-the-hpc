@@ -16,7 +16,8 @@ There are two main ways to transfer files between your local machine and the DSI
 
 Before you start, keep your SSH window open on the login node and run `pwd` and `ls` in your
 cluster folder so you can copy the exact remote path and filenames (for example,
-`/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job` and `slurm-12345.out`).
+`/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job`, where `<GROUP>` is
+`Collaborators`, `Lab_Members`, or `MSCAPP`, and `slurm-12345.out`).
 
 ---
 
@@ -39,7 +40,7 @@ You will see an `sftp>` prompt. Inside SFTP:
 
 ```text
 sftp> lpwd
-sftp> cd /net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job
+sftp> cd /net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job
 sftp> ls
 sftp> get slurm-12345.out
 sftp> quit
@@ -52,7 +53,7 @@ shown by `lpwd`, ready to open on your local machine.
 
 ```text
 sftp> lcd /path/to/local/folder
-sftp> cd /net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job
+sftp> cd /net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job
 sftp> put my_script.sh
 sftp> put -r Slurm_examples
 sftp> quit
@@ -68,10 +69,10 @@ If you already know both paths, `scp` copies a file in a single command (still r
 
 ```bash
 # Download one file from cluster to your current local folder (.)
-scp hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job/slurm-12345.out .
+scp hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job/slurm-12345.out .
 
 # Upload a whole folder from your local machine to the cluster
-scp -r Slurm_examples hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/first-job/
+scp -r Slurm_examples hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job/
 ```
 
 ### Large or resumable transfers (`rsync`)
@@ -82,10 +83,10 @@ Mac, Linux, and Windows WSL):
 
 ```bash
 # Upload the contents of a local folder to the cluster
-rsync -avzP /path/to/local/folder/ hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/target_folder/
+rsync -avzP /path/to/local/folder/ hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target_folder/
 
 # Download the contents of a cluster folder to your local machine
-rsync -avzP hpc-transfer:/net/spaces/mduchin/dnd_shared/YOUR_CNETID/target_folder/ /path/to/local/folder/
+rsync -avzP hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target_folder/ /path/to/local/folder/
 ```
 
 What the flags mean:
@@ -133,8 +134,8 @@ drop files between your local machine and the cluster.
    - The **left pane** is your **local machine**.
    - The **right pane** is the **DSI cluster**.
    - Paste your cluster folder path (for example,
-     `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job`) into the **Remote site** box on the
-     right and press **Enter**.
+     `/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job`) into the **Remote site**
+     box on the right and press **Enter**.
    - **Drag and drop** files from right to left to download, or from left to right to upload.
 
 For more help configuring SSH keys in FileZilla, see

@@ -77,11 +77,12 @@ you only need a command-line terminal on a compute node, you can stop after Step
    printed for your session) and your **Job ID**. Your `pwd` should be
    `/net/spaces/mduchin/dnd_shared`.
 
-4. Create or enter your personal working folder so your files stay organized separately from other
-   lab members:
+4. Move into your personal directory under `Collaborators/`, `Lab_Members/`, or `MSCAPP/` (see
+   [HPC_folder_structure.md](HPC_folder_structure.md)) and create or enter a working subfolder,
+   replacing `<GROUP>` and `<YOUR_FOLDER>` with your actual folder names:
 
    ```bash
-   mkdir -p "$USER/work" && cd "$USER/work"
+   mkdir -p "<GROUP>/<YOUR_FOLDER>/work" && cd "<GROUP>/<YOUR_FOLDER>/work"
    pwd
    ```
 
@@ -114,7 +115,7 @@ automatically.
    and trust the node's host key.
 4. Once connected, check the bottom-left corner of VS Code: it should show **`SSH: q001`** (or
    your assigned node name). Choose **File → Open Folder…** and paste the full path from `pwd` in
-   Step 1 (for example, `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/work`).
+   Step 1 (for example, `/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/work`).
 
    ![Connected VS Code window with cluster folder open](./images/VSCode_connected_folder.png)
 

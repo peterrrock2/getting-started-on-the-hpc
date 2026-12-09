@@ -8,9 +8,12 @@ directly to compute nodes in VS Code:
 
 - **`hpc`:** Your everyday interactive login. It drops you straight into the lab's shared project
   folder (`/net/spaces/mduchin/dnd_shared`).
-- **`hpc-transfer`:** A plain connection without the automatic `cd` command. Use `hpc-transfer`
-  for file transfers (`sftp`, `scp`, `rsync`), `ProxyJump` connections, or when you need a login
-  in your home directory.
+- **`hpc-fe01`, `hpc-fe02`, `hpc-fe03`:** Fallback interactive logins that connect directly to an
+  individual login node if the `login.ds.uchicago.edu` load balancer is offline.
+- **`hpc-transfer` (and `hpc-fe01-transfer`..`hpc-fe03-transfer`):** Plain connections without the
+  automatic `cd` command. Use `hpc-transfer` for file transfers (`sftp`, `scp`, `rsync`),
+  `ProxyJump` connections, or when you need a login in your home directory (or `hpc-fe01-transfer`
+  if the load balancer is offline).
 - **`q001` and `g010` (plus a catch-all for other DSI nodes):** Compute-node shortcuts that hop
   through `hpc-transfer` automatically via `ProxyJump` so VS Code can connect straight to your
   active Slurm node without opening a separate tunnel window.
@@ -54,16 +57,16 @@ Host hpc hpc-transfer
 
 # Sometimes the login load balancer is offline, so you can connect directly to a specific login
 # node instead of the load balancer.
-Host hpc-fe01
+Host hpc-fe01 hpc-fe01-transfer
     HostName fe01.ds.uchicago.edu
 
-Host hpc-fe02
+Host hpc-fe02 hpc-fe02-transfer
     HostName fe02.ds.uchicago.edu
 
-Host hpc-fe03
+Host hpc-fe03 hpc-fe03-transfer
     HostName fe03.ds.uchicago.edu
 
-Host hpc hpc-transfer hpc-fe??
+Host hpc hpc-transfer hpc-fe?? hpc-fe??-transfer
     User YOUR_CNETID
     IdentityFile ~/.ssh/id_ed25519
     AddKeysToAgent yes
@@ -89,8 +92,9 @@ Host q??? g??? o??? k??? l??? p??? sn*
 `ForwardAgent yes` lets tools like `git` on the cluster authenticate with GitHub using the SSH key
 loaded in your local SSH agent, without copying your private key onto the cluster.
 
-_(Note: On macOS, you can also add `UseKeychain yes` under `Host hpc hpc-transfer` and the
-wildcard block if you want macOS to automatically unlock your key from Keychain.)_
+_(Note: On macOS, you can also add `UseKeychain yes` under
+`Host hpc hpc-transfer hpc-fe?? hpc-fe??-transfer` and the compute-node wildcard block if you want
+macOS to automatically unlock your key from Keychain.)_
 
 Save and close the file:
 

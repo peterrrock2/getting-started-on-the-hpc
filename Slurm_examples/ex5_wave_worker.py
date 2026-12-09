@@ -77,12 +77,12 @@ def load_task_cases(
 ) -> list[SweepCase]:
     """Load the consecutive CSV rows assigned to ``task_index``.
 
-    Task ``k`` processes rows ``[k * rows_per_task, (k + 1) * rows_per_task)``. If the final
-    task extends past the end of the CSV, only the remaining rows are returned.
+    Task ``k`` processes rows ``[k * rows_per_task, (k + 1) * rows_per_task)``. If the final task
+    extends past the end of the CSV, only the remaining rows are returned.
 
     Args:
-        params_path (Path): Path to the parameter CSV containing ``run_id``, ``region``,
-            and ``seed`` columns.
+        params_path (Path): Path to the parameter CSV containing ``run_id``, ``region``, and
+            ``seed`` columns.
         task_index (int): Zero-based index of this Slurm array task.
         rows_per_task (int, optional): Number of consecutive rows per task. Defaults to 1.
 

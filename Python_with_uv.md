@@ -75,10 +75,11 @@ srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=01:00:00 bash -l
 
 ### Creating a new project
 
-Move into your personal folder in the shared lab directory and initialize a project:
+Move into your personal folder under `Collaborators/`, `Lab_Members/`, or `MSCAPP/` in the shared
+lab directory (see [HPC_folder_structure.md](HPC_folder_structure.md)) and initialize a project:
 
 ```bash
-cd "/net/spaces/mduchin/dnd_shared/$USER"
+cd /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>
 mkdir my_project && cd my_project
 uv init
 ```

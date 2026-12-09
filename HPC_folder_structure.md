@@ -11,7 +11,7 @@ work safe.
 | Location                 | Path                               | Quota                                     | Backed up? | What belongs there                                                                                                                                                                                                     |
 | ------------------------ | ---------------------------------- | ----------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Home directory** (`~`) | `/home/<YOUR_CNETID>`              | **50 GB** (strict, cannot be increased)   | Yes        | Personal config files (`.ssh`, `.bashrc`), [`uv`](Python_with_uv.md) (`~/.local/`, `~/.cache/uv`), and optional [Miniforge](Miniforge.md) (`~/miniforge3`). **Do not** store large datasets or run heavy job I/O here. |
-| **Lab project space**    | `/net/spaces/mduchin/dnd_shared`   | Shared group allocation                   | Yes        | **Your main workspace** for research code, scripts, shared datasets, and results. Create your own subfolder (`$USER/`) inside it.                                                                                      |
+| **Lab project space**    | `/net/spaces/mduchin/dnd_shared`   | Shared group allocation                   | Yes        | **Your main workspace** for research code, scripts, shared datasets, and results, organized under `Collaborators/`, `Lab_Members/`, and `MSCAPP/`.                                                                     |
 | **Shared scratch**       | `/net/spaces/scratch/...`          | Temporary shared space                    | **No**     | Temporary intermediate files shared across jobs. Files not accessed for **60 days** are automatically purged.                                                                                                          |
 | **Node-local scratch**   | `/local/scratch/<CNetID>_<JOBID>/` | Requested per job (`--gres=local:<SIZE>`) | **No**     | Ultra-fast temporary SSD/NVMe on a single compute node. **Automatically wiped** when your job ends, so copy results back before it finishes.                                                                           |
 
@@ -19,8 +19,15 @@ work safe.
 
 ## Where the lab works
 
-For day-to-day lab work, keep your code, data, and Slurm outputs inside your personal subfolder of
-the lab's shared directory:
+For day-to-day lab work, keep your code, data, and Slurm outputs inside your personal directory
+under the top-level group folder in `/net/spaces/mduchin/dnd_shared` that applies to you:
+
+- **`Collaborators/`**: external collaborators
+- **`Lab_Members/`**: lab members
+- **`MSCAPP/`**: MSCAPP students
+
+There is no strict naming convention for personal folders inside those directories (check `ls` in
+your group folder or create one with your name or CNetID):
 
 ```text
 /home/<YOUR_CNETID>/                     # Your home folder (50 GB limit)
@@ -31,9 +38,14 @@ the lab's shared directory:
 └── miniforge3/                          # Optional Miniforge (Conda) installation
 
 /net/spaces/mduchin/dnd_shared/          # Lab shared project space (Lustre)
-└── <YOUR_CNETID>/                       # Your personal working folder
-    ├── first-job/                       # Practice Slurm job folder
-    └── <your_project>/                  # Code, inputs, and results
+├── Collaborators/
+│   └── <YOUR_FOLDER>/
+├── Lab_Members/
+│   └── <YOUR_FOLDER>/
+│       ├── first-job/                   # Practice Slurm job folder
+│       └── <your_project>/              # Code, inputs, and results
+└── MSCAPP/
+    └── <YOUR_FOLDER>/
 ```
 
 Both **login nodes** and **compute nodes** can see `/home/<YOUR_CNETID>` and

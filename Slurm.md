@@ -25,16 +25,18 @@ interactive compute-node session, type `exit` first).
 
 ### 1. Make a practice folder
 
-Move to the lab's shared directory and create your own practice folder:
+Move to your personal directory under `Collaborators/`, `Lab_Members/`, or `MSCAPP/` in the shared
+lab directory (replacing `<GROUP>` and `<YOUR_FOLDER>` with your actual folder names; see
+[HPC_folder_structure.md](HPC_folder_structure.md)) and create a practice folder:
 
 ```bash
 cd /net/spaces/mduchin/dnd_shared
-mkdir -p "$USER/first-job" && cd "$USER/first-job"
+mkdir -p "<GROUP>/<YOUR_FOLDER>/first-job" && cd "<GROUP>/<YOUR_FOLDER>/first-job"
 pwd
 ```
 
-The last line should print `/net/spaces/mduchin/dnd_shared/<YOUR_CNETID>/first-job`. Save that
-path so you can easily find your files again. _(If `cd` prints `No such file or directory` or
+The last line should print `/net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job`. Save
+that path so you can easily find your files again. _(If `cd` prints `No such file or directory` or
 `Permission denied`, check your lab access with your mentor first.)_
 
 ### 2. Submit a one-line job
@@ -226,16 +228,18 @@ job-array waves** (optionally combined with packing multiple short runs into eac
    example, `150` when the cap is `200`) and a concurrency throttle (`%24` on `general`). Wave 1
    submits `--array=0-149%24`.
 3. **Chain the next wave with `--dependency=afterany`:** Along with Wave 1, submit a tiny 1-CPU
-   controller job that waits until Wave 1 finishes and leaves the queue, then automatically submits
-   Wave 2 (`--array=150-299%24`) and queues the next controller. At most `WAVE_SIZE + 1` jobs ever
-   exist in the queue at once, and the entire 5,000-job sweep runs unattended after you disconnect.
+   controller job that waits until Wave 1 finishes and leaves the queue, then automatically
+   submits Wave 2 (`--array=150-299%24`) and queues the next controller. At most `WAVE_SIZE + 1`
+   jobs ever exist in the queue at once, and the entire 5,000-job sweep runs unattended after you
+   disconnect.
 4. **Pack very short runs when helpful:** If each individual run takes only seconds or a few
-   minutes, set `ROWS_PER_TASK` above `1` (for example, `10` or `50`) so each Slurm job processes a
-   small batch of rows instead of paying Slurm scheduling overhead thousands of times.
+   minutes, set `ROWS_PER_TASK` above `1` (for example, `10` or `50`) so each Slurm job processes
+   a small batch of rows instead of paying Slurm scheduling overhead thousands of times.
 5. **Make each run resumable:** Write each result atomically (to a `.tmp` file, then rename) and
    skip rows whose output file already exists so preempted `general`-tier jobs resume cleanly.
 
-See [Example 5 in Slurm_examples](Slurm_examples/README.md#example-5-run-many-jobs-in-self-chaining-waves-ex5_submit_wavesh)
+See
+[Example 5 in Slurm_examples](Slurm_examples/README.md#example-5-run-many-jobs-in-self-chaining-waves-ex5_submit_wavesh)
 for a small, runnable wave framework you can adapt directly to 5,000 jobs.
 
 ---
@@ -243,5 +247,5 @@ for a small, runnable wave framework you can adapt directly to 5,000 jobs.
 ## Next step: Worked Slurm examples
 
 Ready to submit real scripts and run Python jobs? Head to
-[Slurm_examples/README.md](Slurm_examples/README.md) for five step-by-step examples that build from
-a simple Bash script up to a self-chaining job-array wave framework.
+[Slurm_examples/README.md](Slurm_examples/README.md) for five step-by-step examples that build
+from a simple Bash script up to a self-chaining job-array wave framework.

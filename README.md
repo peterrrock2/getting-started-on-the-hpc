@@ -107,13 +107,17 @@ even after you disconnect or shut down your local machine.
 | [Slurm.md](Slurm.md)                                                               | Running your first batch job, DSI QoS tiers, and a reference for `sbatch`, `squeue`, `sacct`, and `scancel`. |
 | [Slurm_examples/README.md](Slurm_examples/README.md)                               | Worked examples of Bash scripts, passing arguments, and running Python CLIs on Slurm.                        |
 | [Linking_VSCode_to_DSI.md](Linking_VSCode_to_DSI.md)                               | Requesting interactive `DDRI` compute nodes and connecting VS Code Remote-SSH.                               |
+| [Troubleshooting.md](Troubleshooting.md)                                           | Fixes for common SSH, cVPN, load-balancer outage, VS Code, Slurm, `uv`, and storage errors.                  |
 
 ---
 
 ## Getting help
 
+- **Common errors:** Check [Troubleshooting.md](Troubleshooting.md) first for fixes to
+  `No route to host`, SSH key issues, VS Code connection errors, Slurm limits, and quota warnings.
 - **Cluster status:** If a connection times out or jobs seem stuck, check the
-  [DSI Cluster Status Page](https://cluster-status-page.ds.uchicago.edu/) first.
+  [DSI Grafana Dashboard](https://grafana.ds.uchicago.edu/) or `#dsi-cluster-information` on Slack
+  first.
 - **DSI documentation:** [DSI Cluster Information Portal](https://cluster-policy.ds.uchicago.edu/)
 - **DSI support:** Email `dsisupport@uchicago.edu`, ask in `#dsi-cluster-information` on the DSI
   Slack workspace, or visit the
