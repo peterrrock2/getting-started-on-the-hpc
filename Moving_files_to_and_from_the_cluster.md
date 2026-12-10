@@ -2,17 +2,18 @@
 
 There are two main ways to transfer files between your local machine and the DSI cluster:
 
-1. **In the terminal** using `sftp`, `scp`, or `rsync` (fast and built-in once your SSH shortcuts
-   are set up).
+1. **In the terminal** using `sftp`, `scp`, or `rsync` (fast command-line transfers once your SSH
+   shortcuts are set up).
 2. **With a graphical app** like **FileZilla** (drag-and-drop between two panels, no terminal
    commands required).
 
-> **Important:** Run all terminal transfer commands (`sftp`, `scp`, `rsync`) in a **local**
-> Terminal or PowerShell window on your **local machine** (not inside an SSH session on the
-> cluster), and always use the **`hpc-transfer`** shortcut rather than `hpc` (because `hpc` runs a
-> shell command on login that interferes with `sftp` and `rsync`).
+> **Important:** Run all terminal transfer commands (`sftp`, `scp`, `rsync`) from your **local
+> machine** (not inside an SSH session on the cluster) and use **`hpc-transfer`** rather than
+> `hpc` because `hpc` runs a remote shell command on login that interferes with file transfers.
 >
-> If you are off campus, make sure **UChicago cVPN** is connected first.
+> On Windows, PowerShell can run `sftp` and `scp` once the OpenSSH Client is installed. For
+> `rsync`, follow the WSL instructions below. If you are off campus, make sure **UChicago cVPN**
+> is connected first.
 
 Before you start, keep your SSH window open on the login node and run `pwd` and `ls` in your
 cluster folder so you can copy the exact remote path and filenames (for example,
@@ -65,28 +66,29 @@ overwrite a file with the same name at the destination.
 ### Quick one-line copies (`scp`)
 
 If you already know both paths, `scp` copies a file in a single command (still run from your
-**local machine**):
+**local machine**). Replace the folder placeholders and example paths with your own:
 
 ```bash
 # Download one file from cluster to your current local folder (.)
-scp hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job/slurm-12345.out .
+scp "hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job/slurm-12345.out" .
 
 # Upload a whole folder from your local machine to the cluster
-scp -r Slurm_examples hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job/
+scp -r Slurm_examples "hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/first-job/"
 ```
 
 ### Large or resumable transfers (`rsync`)
 
 When transferring many files or large datasets, `rsync` is better than `sftp` or `scp` because it
-only sends changes and can **resume where it left off** if your connection drops (available on
-Mac, Linux, and Windows WSL):
+only sends changes and can **resume where it left off** if your connection drops. On Mac and Linux
+it runs directly in Terminal; on Windows, run it in a WSL shell with `rsync` installed and your
+SSH key and `hpc-transfer` shortcut configured in WSL's `~/.ssh`:
 
 ```bash
 # Upload the contents of a local folder to the cluster
-rsync -avzP /path/to/local/folder/ hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target_folder/
+rsync -avzP /path/to/local/folder/ "hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target_folder/"
 
 # Download the contents of a cluster folder to your local machine
-rsync -avzP hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target_folder/ /path/to/local/folder/
+rsync -avzP "hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target_folder/" /path/to/local/folder/
 ```
 
 What the flags mean:

@@ -45,7 +45,7 @@ directory. Re-run the command with `hpc-transfer`:
 
 ```bash
 sftp hpc-transfer
-rsync -avzP /local/folder/ hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target/
+rsync -avzP /local/folder/ "hpc-transfer:/net/spaces/mduchin/dnd_shared/GROUP/YOUR_FOLDER/target/"
 ```
 
 ### SSH keeps asking for your CNet password after setting up an SSH key

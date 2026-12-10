@@ -57,7 +57,7 @@ pair of files:
 In PowerShell, check whether you already have an `ed25519` key pair:
 
 ```powershell
-Get-ChildItem "$HOME\.ssh\id_ed25519", "$HOME\.ssh\id_ed25519.pub"
+Get-ChildItem -LiteralPath "$HOME\.ssh\id_ed25519", "$HOME\.ssh\id_ed25519.pub"
 ```
 
 - If **both files** are listed, you can reuse your existing `ed25519` key (even if you created it
@@ -120,7 +120,7 @@ key passphrase whenever you sign in.)_
 In your local PowerShell window, print the contents of your **public** key:
 
 ```powershell
-Get-Content "$HOME\.ssh\id_ed25519.pub"
+Get-Content -LiteralPath "$HOME\.ssh\id_ed25519.pub"
 ```
 
 Highlight and copy the **entire line** starting with `ssh-ed25519` (press **Ctrl + C** or

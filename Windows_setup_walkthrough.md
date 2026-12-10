@@ -32,7 +32,7 @@ then follow [SSH on Windows](SSH_on_Windows.md) to:
 
    ```powershell
    ssh -V
-   Get-ChildItem "$HOME\.ssh\id_ed25519", "$HOME\.ssh\id_ed25519.pub"
+   Get-ChildItem -LiteralPath "$HOME\.ssh\id_ed25519", "$HOME\.ssh\id_ed25519.pub"
    ```
 
    If **both files** appear (for example, from GitHub or another server), reuse that key and skip
@@ -43,20 +43,30 @@ then follow [SSH on Windows](SSH_on_Windows.md) to:
    ssh-keygen -t ed25519 -C "your_cnetid@uchicago.edu"
    ```
 
-2. Enable the Windows SSH agent (optional, requires an Administrator PowerShell window once) and
-   add your key from a regular PowerShell window so Windows remembers your passphrase:
+2. To have Windows remember your key passphrase, enable the optional SSH agent once in
+   **PowerShell as Administrator**:
+
+   ```powershell
+   Set-Service ssh-agent -StartupType Automatic
+   Start-Service ssh-agent
+   ```
+
+   Close that window and add your key in your **regular PowerShell window**:
 
    ```powershell
    ssh-add "$HOME\.ssh\id_ed25519"
    ```
 
-3. Copy your **public** key to your Windows clipboard (or run
-   `Get-Content "$HOME\.ssh\id_ed25519.pub"` and highlight/copy the entire line starting with
-   `ssh-ed25519`):
+   If you cannot enable the service, skip the agent setup and enter your passphrase when SSH asks.
+
+3. Copy your **public** key to your Windows clipboard:
 
    ```powershell
-   Get-Content "$HOME\.ssh\id_ed25519.pub" | Set-Clipboard
+   Get-Content -LiteralPath "$HOME\.ssh\id_ed25519.pub" | Set-Clipboard
    ```
+
+   To copy the key manually, run `Get-Content -LiteralPath "$HOME\.ssh\id_ed25519.pub"` and copy
+   the entire line starting with `ssh-ed25519`.
 
 4. Sign in to the cluster once with your CNet password, replacing `YOUR_CNETID` with your CNetID
    (type `yes` if asked to trust the server's fingerprint):
@@ -69,9 +79,8 @@ then follow [SSH on Windows](SSH_on_Windows.md) to:
    `login.ds.uchicago.edu` load balancer may be temporarily down; replace `login.ds.uchicago.edu`
    with `fe01.ds.uchicago.edu`, or `fe02`/`fe03`.)_
 
-5. On the DSI login node, create `~/.ssh` (if it does not exist yet), set its permissions, and
-   open `authorized_keys` in `nano` (the `-w` flag prevents `nano` from splitting your pasted key
-   across two lines):
+5. You are now typing into Bash on the DSI login node. Create `~/.ssh`, set its permissions, and
+   open `authorized_keys` in `nano` (`-w` keeps the pasted key on one line):
 
    ```bash
    mkdir -p ~/.ssh
@@ -101,8 +110,11 @@ then follow [SSH on Windows](SSH_on_Windows.md) to:
    from PowerShell:
 
    ```powershell
-   if (!(Test-Path "$HOME\.ssh\config")) { New-Item "$HOME\.ssh\config" -ItemType File -Force }
-   notepad "$HOME\.ssh\config"
+   $configPath = "$HOME\.ssh\config"
+   if (!(Test-Path -LiteralPath $configPath)) {
+       New-Item -Path $configPath -ItemType File -Force
+   }
+   notepad $configPath
    ```
 
    _(If the `login.ds.uchicago.edu` load balancer is down, temporarily change `HostName

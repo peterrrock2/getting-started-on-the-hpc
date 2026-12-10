@@ -36,12 +36,15 @@ Run this **on your local machine** (not on the cluster):
   _(On a Mac, if you prefer a graphical editor, you can run
   `touch ~/.ssh/config && open -e ~/.ssh/config` to open it in TextEdit instead.)_
 
-- **Windows:** Open a local **PowerShell** window and run these two commands to create the file
-  (if it doesn't exist yet) and open it in Notepad:
+- **Windows:** Open a local **PowerShell** window and run these commands to create the file (if it
+  doesn't exist yet) and open it in Notepad:
 
   ```powershell
-  if (!(Test-Path "$HOME\.ssh\config")) { New-Item "$HOME\.ssh\config" -ItemType File -Force }
-  notepad "$HOME\.ssh\config"
+  $configPath = "$HOME\.ssh\config"
+  if (!(Test-Path -LiteralPath $configPath)) {
+      New-Item -Path $configPath -ItemType File -Force
+  }
+  notepad $configPath
   ```
 
 ---
