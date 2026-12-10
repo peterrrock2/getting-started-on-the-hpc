@@ -95,6 +95,14 @@ _HIDDEN_TOCTREE = """
 
 ```{toctree}
 :hidden:
+:caption: Quickstart
+
+Setup Walkthrough (MacOS) <MacOS_setup_walkthrough>
+Setup Walkthrough (Windows) <Windows_setup_walkthrough>
+```
+
+```{toctree}
+:hidden:
 :caption: Getting Connected
 
 Windows (PowerShell) <SSH_on_Windows>
@@ -132,8 +140,6 @@ VS Code Remote-SSH <Linking_VSCode_to_DSI>
 :hidden:
 :caption: Help
 
-Setup Walkthrough (MacOS) <MacOS_setup_walkthrough>
-Setup Walkthrough (Windows) <Windows_setup_walkthrough>
 Troubleshooting <Troubleshooting>
 ```
 """
