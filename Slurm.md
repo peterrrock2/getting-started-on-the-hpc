@@ -98,11 +98,11 @@ Every job on the DSI cluster runs on a **partition** (a pool of machines):
 - **`--partition=general` (shared cluster queue):** When submitting to the shared `general`
   partition, DSI uses three **QoS tiers** to control priority, preemption, and limits:
 
-| QoS Tier (`general` partition) | Flag                        | Fairshare | Preemption behavior                                     | Limits per user                                                                       | Best for                                                                                     |
-| ------------------------------ | --------------------------- | --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **`general`** _(default)_      | `--qos=general` _(or omit)_ | 1x        | Preemptable by `interactive` (5-min `SIGUSR1`, requeues) | Up to **24 running / 200 submitted**; 12 hr default wall time                         | Normal batch jobs, sweeps, running multiple scripts at once. Save checkpoints for long runs. |
-| **`protected`**                | `--qos=protected`           | 4x        | Non-preemptable (does not preempt others)               | **1 running / 1 submitted** (`DenyOnLimit`); max **2 hr** wall time                   | Learning the cluster, short tests, or short critical runs that must not be interrupted.      |
-| **`interactive`**              | `--qos=interactive`         | 8x        | Highest priority; **preempts `general`** jobs           | **1 session at a time** (`DenyOnLimit`); max **4 hr**; max 32 CPUs / 256 GB / 2 GPUs | Live terminal work and VS Code on the `general` partition.                                   |
+| QoS Tier (`general` partition) | Flag                        | Fairshare | Preemption behavior                                      | Limits per user                                                                      | Best for                                                                                     |
+| ------------------------------ | --------------------------- | --------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| **`general`** _(default)_      | `--qos=general` _(or omit)_ | 1x        | Preemptable by `interactive` (5-min `SIGUSR1`, requeues) | Up to **24 running / 200 submitted**; 12 hr default wall time                        | Normal batch jobs, sweeps, running multiple scripts at once. Save checkpoints for long runs. |
+| **`protected`**                | `--qos=protected`           | 4x        | Non-preemptable (does not preempt others)                | **1 running / 1 submitted** (`DenyOnLimit`); max **2 hr** wall time                  | Learning the cluster, short tests, or short critical runs that must not be interrupted.      |
+| **`interactive`**              | `--qos=interactive`         | 8x        | Highest priority; **preempts `general`** jobs            | **1 session at a time** (`DenyOnLimit`); max **4 hr**; max 32 CPUs / 256 GB / 2 GPUs | Live terminal work and VS Code on the `general` partition.                                   |
 
 > **Tip:** On the `general` partition, submitting a second job with `--qos=protected` while one is
 > already running or pending is immediately rejected (`DenyOnLimit`). Omit `--qos` whenever you
@@ -227,26 +227,22 @@ To run thousands of parameter combinations within a 200-job queue cap and a conc
 2. **Submit one bounded array:** Pick an array size safely below the 200-job cap and a concurrency
    throttle matching your queue (for example, `#SBATCH --array=0-99%24` on `general`, which gives
    100 tasks of 50 rows each, at most 24 running at once).
-3. **Parallelize inside each worker:** Request multiple CPUs per task (`#SBATCH --cpus-per-task=4`)
-   and run rows concurrently inside the task (for example, with Python's `ProcessPoolExecutor`).
-   With 24 tasks running 4 CPUs each, up to 96 runs execute in parallel while using only 100 queued
-   jobs and one `sbatch` / `scancel` ID.
+3. **Parallelize inside each worker:** Request multiple CPUs per task
+   (`#SBATCH --cpus-per-task=4`) and run rows concurrently inside the task (for example, with
+   Python's `ProcessPoolExecutor`). With 24 tasks running 4 CPUs each, up to 96 runs execute in
+   parallel while using only 100 queued jobs and one `sbatch` / `scancel` ID.
 4. **Spread work evenly with striding:** Assign row `i` to task `i % $SLURM_ARRAY_TASK_COUNT` so
    slow or clustered parameters spread across all tasks instead of bottlenecking a single worker.
 5. **Make each run resumable:** Write each result atomically (to a `.tmp` file, then rename) and
    skip rows whose output file already exists so preempted `general`-tier tasks resume cleanly.
 
-_(Only if each individual run is already so long or heavy that even a small batch cannot fit inside
-one job's wall time do you need to split submissions into multiple sequential arrays.)_
-
-See
-[Example 5 in Slurm_examples](Slurm_examples/README.md#example-5-batch-and-parallelize-many-runs-in-a-slurm-job-array-ex5_batch_arraysh)
-for a small, runnable batched-worker framework you can adapt directly to 5,000 runs.
+_(Only if each individual run is already so long or heavy that even a small batch cannot fit
+inside one job's wall time do you need to split submissions into multiple sequential arrays.)_
 
 ---
 
 ## Next step: Worked Slurm examples
 
 Ready to submit real scripts and run Python jobs? Head to
-[Slurm_examples/README.md](Slurm_examples/README.md) for five step-by-step examples that build
-from a simple Bash script up to a batched, parallel Slurm job array.
+[Slurm_examples/README.md](Slurm_examples/README.md) for four step-by-step examples that build
+from a simple Bash script up to launching Python CLI jobs with `uv`.

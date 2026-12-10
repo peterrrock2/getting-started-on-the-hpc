@@ -1,13 +1,12 @@
 # Slurm Worked Examples
 
-Once you have [run your first one-line job](../Slurm.md), this folder walks you through five
+Once you have [run your first one-line job](../Slurm.md), this folder walks you through four
 increasingly useful examples:
 
 1. Submitting a standalone Bash script and reading its output and error logs
 2. Submitting a child job from a launcher script
 3. Launching multiple jobs with different Bash arguments
 4. Launching multiple jobs that pass arguments to a Python script
-5. Batching and parallelizing many runs in a bounded Slurm job array
 
 ---
 
@@ -235,64 +234,6 @@ Once the jobs finish, inspect the new `ex4_*` files in `slurm_outputs/` (you sho
 message printed to `sys.stderr`). Use `sacct` to confirm both jobs completed with exit code `0:0`.
 
 ---
-
-## Example 5: Batch and parallelize many runs in a Slurm job array (`ex5_batch_array.sh`)
-
-Suppose you need to run 5,000 parameter combinations, while the queue caps you at **200 submitted
-jobs** and **24 running jobs**. Submitting `--array=0-4999` directly is rejected since every array
-task counts toward the 200-job submission limit.
-
-Instead of scheduling 5,000 tiny Slurm jobs, submit a **bounded Slurm job array** where each task
-processes a slice of rows from `ex5_params.csv` and runs multiple rows concurrently across its
-allocated CPUs (`--cpus-per-task`). To keep the demo small and safe to run verbatim on the cluster,
-`ex5_params.csv` has **12 rows** and `ex5_batch_array.sh` uses tiny defaults:
-
-- `--array=0-2%2` (3 array tasks total, at most 2 running at once)
-- `--cpus-per-task=2` (2 parallel worker processes inside each Slurm task)
-- 4 CSV rows per task, assigned by round-robin striding (`row_index % task_count == task_index`)
-
-You can test one array task locally before submitting:
-
-```bash
-uv run python ex5_batch_worker.py \
-    --params ex5_params.csv \
-    --output-dir ex5_outputs \
-    --task-index 0 \
-    --task-count 3 \
-    --workers 2
-```
-
-To submit the full 3-task demo array:
-
-```bash
-mkdir -p slurm_outputs slurm_logs
-sbatch ex5_batch_array.sh
-```
-
-How the files work together:
-
-1. `ex5_batch_array.sh` submits one bounded array (`0-2%2`) with 2 CPUs per task and passes Slurm's
-   `$SLURM_ARRAY_TASK_ID`, `$SLURM_ARRAY_TASK_COUNT`, and `$SLURM_CPUS_PER_TASK` into
-   `ex5_batch_worker.py`.
-2. `ex5_batch_worker.py` selects every `task_count`-th row of `ex5_params.csv` (`row_index %
-   task_count == task_index`) so slow or clustered parameter rows spread evenly across tasks rather
-   than piling onto one worker, then executes those rows in parallel with `ProcessPoolExecutor`.
-3. Each case writes `ex5_outputs/result_<run_id>.txt` atomically via a `.tmp` file and skips any
-   row whose output already exists, so a preempted or requeued task resumes cleanly without redoing
-   finished work.
-4. Stopping the entire sweep takes a single command: `scancel ARRAY_JOB_ID`.
-
-**Adapting this framework to 5,000 runs:**
-
-1. Replace `ex5_params.csv` with your 5,000-row parameter table and swap the computation inside
-   `ex5_batch_worker.py`.
-2. Update the `#SBATCH` directives in `ex5_batch_array.sh` to match your queue limits: for example,
-   on `--partition=general` (`--qos=general`), `#SBATCH --array=0-99%24` and
-   `#SBATCH --cpus-per-task=4` runs 100 tasks (50 rows each) with 4 rows executing concurrently per
-   task, giving up to 96 runs in flight at once while staying well under the 200-submitted /
-   24-running cap.
-3. Size `#SBATCH --mem` for all parallel workers inside one task (for example, 4 workers needing
-   2 GB each → `--mem=8G`) and `#SBATCH --time` for that task's batch of rows.
 
 See [DSI batch jobs guide](https://cluster-policy.ds.uchicago.edu/using-the-cluster/batch-jobs/)
 and

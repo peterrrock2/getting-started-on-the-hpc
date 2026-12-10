@@ -164,14 +164,6 @@ _SLURM_EXAMPLE_INCLUDES: list[tuple[str, list[tuple[str, str]]]] = [
             ("ex4_example_python_run_script_with_arguments.sh", "bash"),
         ],
     ),
-    (
-        "## Example 5:",
-        [
-            ("ex5_params.csv", "text"),
-            ("ex5_batch_array.sh", "bash"),
-            ("ex5_batch_worker.py", "python"),
-        ],
-    ),
 ]
 
 

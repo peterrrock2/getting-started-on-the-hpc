@@ -31,10 +31,10 @@ This usually has one of two causes:
 
    For `sftp` or `rsync` during a load-balancer outage, use `hpc-transfer-fe01` (or `fe02`/`fe03`)
    instead of `hpc-transfer`. For VS Code Remote-SSH on Mac/Linux, connect to `<NODE>-fe0?`
-   matching the login node you signed in with (for example, `g002-fe01` if you used `ssh hpc-fe01`,
-   or `q001-fe02` if you used `ssh hpc-fe02`) via **`><` → Connect to Host…**; on Windows,
-   temporarily change `HostName login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu` under
-   `Host hpc hpc-transfer` in `$HOME\.ssh\config` and switch it back once the load balancer
+   matching the login node you signed in with (for example, `g002-fe01` if you used
+   `ssh hpc-fe01`, or `q001-fe02` if you used `ssh hpc-fe02`) via **`><` → Connect to Host…**; on
+   Windows, temporarily change `HostName login.ds.uchicago.edu` to `HostName fe01.ds.uchicago.edu`
+   under `Host hpc hpc-transfer` in `$HOME\.ssh\config` and switch it back once the load balancer
    recovers.
 
 ### `Cannot execute command-line and remote command.` (when running `sftp` or `rsync`)
@@ -132,9 +132,8 @@ On `--partition=general`, DSI enforces strict per-user limits:
 - `--qos=general` allows at most **24 running** and **200 submitted** jobs at once (and every task
   in a Slurm job array counts toward the 200-submitted limit).
 
-For lab work on `--partition=DDRI`, omit `--qos` altogether. For large sweeps on `general`, use
-the batched parallel job-array pattern in
-[Slurm_examples/README.md](Slurm_examples/README.md#example-5-batch-and-parallelize-many-runs-in-a-slurm-job-array-ex5_batch_arraysh).
+For lab work on `--partition=DDRI`, omit `--qos` altogether. For large sweeps on `general`, see
+[Running hundreds or thousands of jobs](Slurm.md#part-4-running-hundreds-or-thousands-of-jobs).
 
 ### Job fails immediately with no `.out` or `.err` file
 

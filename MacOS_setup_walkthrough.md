@@ -94,7 +94,7 @@ then follow [SSH on Mac or Linux](SSH_on_Mac_and_Linux.md) to:
 6. Save the lab's SSH aliases (`hpc`, `hpc-transfer`, fallback login nodes, and the compute-node
    wildcards) in `~/.ssh/config` on your Mac by following
    [Save the lab's SSH shortcuts](SSH_shortcuts.md). You can edit `~/.ssh/config` with `nano
-   ~/.ssh/config` or open it in TextEdit with `touch ~/.ssh/config && open -e ~/.ssh/config`.
+~/.ssh/config` or open it in TextEdit with `touch ~/.ssh/config && open -e ~/.ssh/config`.
 
 **Checkpoint:** In your Mac Terminal, run:
 
@@ -116,8 +116,8 @@ cluster home directory (`~`) so they stay available on every login and compute n
 
 Stay signed in to the login node (`ssh hpc` or `ssh hpc-fe01`) and run the steps below:
 
-1. **Start a short compute-node session:** Grab a compute node on `DDRI` before installing anything
-   so tool, Python, and Conda installs do not exceed login-node CPU and memory limits:
+1. **Start a short compute-node session:** Grab a compute node on `DDRI` before installing
+   anything so tool, Python, and Conda installs do not exceed login-node CPU and memory limits:
 
    ```bash
    srun --pty --partition=DDRI --mem=8G --cpus-per-task=2 --time=01:00:00 bash -l
@@ -210,7 +210,7 @@ home directory (see [HPC folder structure and quotas](HPC_folder_structure.md)).
 ls Slurm_examples
 ```
 
-You should see `ex1_simple_slurm.sh` along with the `ex2_*` through `ex5_*` files.
+You should see `ex1_simple_slurm.sh` along with the `ex2_*` through `ex4_*` files.
 
 ---
 
@@ -256,8 +256,8 @@ extension reference and troubleshooting tips.)_
 5. Watch the prompt bar at the top of VS Code as it connects: enter your **SSH key passphrase (or
    CNet password)** if prompted, and on your first connection to a node, confirm **Linux** and
    click **Continue** or type **`yes`** to add the node's SSH fingerprint. Once connected, check
-   that the bottom-left corner shows **`SSH: q001`** (or your assigned node), then choose
-   **File → Open Folder…** and paste:
+   that the bottom-left corner shows **`SSH: q001`** (or your assigned node), then choose **File →
+   Open Folder…** and paste:
 
    ```text
    /net/spaces/mduchin/dnd_shared/<GROUP>/<YOUR_FOLDER>/first-job/Slurm_examples
@@ -327,8 +327,8 @@ When you finish, release the interactive compute node so it is available for oth
 
 ## Where to go next
 
-- Work through Examples 2 through 5 (launcher scripts, Bash arguments, Python CLIs with `uv`, and
-  batched parallel job arrays) in [Slurm Worked Examples](Slurm_examples/README.md).
+- Work through Examples 2 through 4 (launcher scripts, Bash arguments, and Python CLIs with `uv`)
+  in [Slurm Worked Examples](Slurm_examples/README.md).
 - Read [Running Jobs with Slurm](Slurm.md) for the `general` partition QoS tiers, queue limits,
   and full command reference.
 - Check [Troubleshooting](Troubleshooting.md) if you run into `No route to host`, SSH key issues,
